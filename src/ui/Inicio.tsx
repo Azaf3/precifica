@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { simularPorAno } from '../core/calculo'
 import { pct, reais } from '../core/formatar'
 import type { ProdutoRegular } from '../core/tipos'
+import { Logo } from './Logo'
 import { BotaoTema } from './Tema'
 import { useEfeitos } from './efeitos'
 
@@ -146,7 +147,7 @@ export function Inicio({ aoDemo, aoEntrar, logado, semNuvem }: Props) {
   return (
     <div className="inicio">
       <header className="nav-flutuante">
-        <a className="marca" href="#topo">Precifica<span>2027</span></a>
+        <Logo href="#topo" />
         <nav aria-label="Seções da página">
           <a href="#recursos">Recursos</a>
           <a href="#como-funciona">Como funciona</a>
@@ -311,7 +312,7 @@ export function Inicio({ aoDemo, aoEntrar, logado, semNuvem }: Props) {
 
       <footer className="rodape">
         <div>
-          <div className="marca">Precifica<span>2027</span></div>
+          <Logo claro />
           <p>Preços prontos para a Reforma Tributária, a partir das suas notas fiscais.</p>
         </div>
         <nav aria-label="Rodapé">

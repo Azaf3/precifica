@@ -6,6 +6,7 @@ import type { Regime } from '../core/tipos'
 import { ErroDados, type Repositorio } from '../dados/repositorio'
 import { Painel } from './Painel'
 import { NOME_REGIME } from './nomes'
+import { Logo } from './Logo'
 import { BotaoTema } from './Tema'
 import { Aviso, Campo, Carregando } from './comum'
 
@@ -38,7 +39,7 @@ export function Empresas({ repo, rotuloUsuario, aoSair }: Props) {
 
   const topo = (
     <header className="topo">
-      <div className="marca">Precifica<span>2027</span></div>
+      <Logo />
       <div className="usuario">
         <span className="pequeno suave">{rotuloUsuario}</span>
         <BotaoTema />

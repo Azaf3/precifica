@@ -25,6 +25,20 @@
 .botao-link { background: none; border: 0; border-bottom: 1px solid var(--linha-forte); padding: 6px 2px; cursor: pointer; color: var(--texto); }
 .botao-link:hover { border-color: var(--destaque); color: var(--destaque); }
 
+/* ---- Marca ---- */
+.logo { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--texto); background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+.logo .simbolo { flex: none; filter: drop-shadow(0 4px 10px var(--brilho)); transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+.logo:hover .simbolo { transform: rotate(-12deg) scale(1.05); }
+.palavra { font: 800 22px/1 var(--fonte); letter-spacing: -0.055em; text-transform: lowercase; }
+.palavra .i { position: relative; display: inline-block; }
+.palavra .i::after {
+  content: ''; position: absolute; left: 50%; top: .13em; width: .19em; height: .19em; transform: translateX(-50%) rotate(45deg);
+  background: var(--destaque); border-radius: 1.5px;
+}
+.logo-claro { color: #fff; }
+.logo-claro .palavra .i::after { background: #c4b2ff; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
 /* ---- Herói ---- */
 .heroi {
   position: relative; max-width: 1280px; margin: 0 auto; padding: clamp(48px, 7vw, 80px) clamp(16px, 4vw, 48px) 24px;
