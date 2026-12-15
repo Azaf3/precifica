@@ -23,7 +23,8 @@ Proteções:
 1. Crie uma chave no Google AI Studio (aistudio.google.com, menu "Get API key"). Tem cota gratuita.
 2. No Supabase: **Edge Functions > Secrets > Add new secret**
    - `GEMINI_API_KEY` = a chave
-   - opcional `IA_MODELO` = nome do modelo, se quiser trocar o padrão (`gemini-2.5-flash`)
+   - opcional `IA_MODELO` = modelo preferido. Sem ele, a função usa `gemini-3.5-flash-lite` e, se o Google
+     aposentar esse modelo, passa sozinha para o próximo da lista `MODELOS_GEMINI`
    - opcional `ORIGEM_PERMITIDA` = `https://azaf3.github.io` para restringir o CORS
 3. Pronto: não precisa publicar a função de novo, ela lê os segredos a cada chamada.
 

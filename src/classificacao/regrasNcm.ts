@@ -61,3 +61,14 @@ export function sugerirPorNcm(ncm: string): Sugestao | null {
 
 /** Abaixo disso a tela destaca o produto para revisão. */
 export const CONFIANCA_MINIMA = 0.8
+
+/**
+ * Um produto precisa de revisão humana quando ainda não foi marcado como revisado e:
+ * - a sugestão veio da IA (sempre, qualquer que seja a confiança), ou
+ * - a regra por NCM tem confiança baixa, ou
+ * - falta o custo de compra.
+ */
+export function precisaRevisar(p: { revisado: boolean; origem: Sugestao['origem']; confianca: number; custoCompra: number | null }): boolean {
+  if (p.revisado) return false
+  return p.origem === 'ia' || p.confianca < CONFIANCA_MINIMA || p.custoCompra === null
+}

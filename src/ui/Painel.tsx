@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { CONFIANCA_MINIMA } from '../classificacao/regrasNcm'
+import { precisaRevisar } from '../classificacao/regrasNcm'
 import type { EmpresaRegistro, ProdutoRegistro } from '../core/carteira'
 import { mascararCnpj } from '../core/cnpj'
 import { ErroDados, type Repositorio } from '../dados/repositorio'
@@ -68,7 +68,7 @@ export function Painel({ repo, empresa, aoTrocarEmpresa, aoAtualizarEmpresa }: P
     [repo, empresa.id],
   )
 
-  const pendentes = (produtos ?? []).filter((p) => !p.revisado && (p.confianca < CONFIANCA_MINIMA || p.custoCompra === null)).length
+  const pendentes = (produtos ?? []).filter(precisaRevisar).length
 
   return (
     <div className="app">

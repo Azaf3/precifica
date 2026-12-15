@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CONFIANCA_MINIMA } from '../classificacao/regrasNcm'
+import { CONFIANCA_MINIMA, precisaRevisar } from '../classificacao/regrasNcm'
 import type { ProdutoRegistro } from '../core/carteira'
 import { lerReais, pct, reais } from '../core/formatar'
 import { NOME_TRATAMENTO } from '../core/parametros'
@@ -22,7 +22,6 @@ interface Props {
   aoImportar: () => void
 }
 
-const precisaRevisar = (p: ProdutoRegistro) => !p.revisado && (p.confianca < CONFIANCA_MINIMA || p.custoCompra === null)
 
 export function Produtos({ repo, produtos, salvar, aoImportar }: Props) {
   const [filtro, setFiltro] = useState<'todos' | 'revisar'>('revisar')
@@ -56,7 +55,7 @@ export function Produtos({ repo, produtos, salvar, aoImportar }: Props) {
       }
       await salvar(alterados)
       const extra = repo.modo === 'demo' ? ' Na demonstração são respostas de exemplo; com login, a IA de verdade é chamada.' : ''
-      setMsg({ tipo: 'ok', texto: `${alterados.length} produto(s) receberam sugestão. Confira e marque como revisado.${extra}` })
+      setMsg({ tipo: 'ok', texto: `${alterados.length} produto(s) receberam sugestão da IA. Confira cada uma e marque como revisado: a IA pode errar.${extra}` })
     } catch (e) {
       setMsg({ tipo: 'erro', texto: e instanceof ErroDados ? e.message : 'A classificação por IA falhou. Você pode classificar manualmente.' })
     } finally {
@@ -83,8 +82,8 @@ export function Produtos({ repo, produtos, salvar, aoImportar }: Props) {
           <h2>Produtos</h2>
           <p className="suave">
             {pendentes.length > 0
-              ? `${pendentes.length} de ${produtos.length} precisam de revisão: classificação incerta ou custo em branco.`
-              : `Todos os ${produtos.length} produtos estão revisados.`}
+              ? `${pendentes.length} de ${produtos.length} precisam de revisão: sugestão da IA, classificação incerta ou custo em branco.`
+              : `Nenhum produto pendente de revisão.`}
           </p>
         </div>
         {paraIa.length > 0 && (

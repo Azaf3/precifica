@@ -5,7 +5,7 @@
 // Segredos (Supabase > Edge Functions > Secrets):
 //   GEMINI_API_KEY    chave do Google AI Studio (provedor padrão, tem cota grátis)
 //   ANTHROPIC_API_KEY alternativa: se existir, usa Claude no lugar do Gemini
-//   IA_MODELO         opcional: nome do modelo (padrões abaixo)
+//   IA_MODELO         opcional: modelo preferido (se sair do ar, usa a lista MODELOS_GEMINI)
 //   ORIGEM_PERMITIDA  opcional: domínio do site para o CORS (padrão: *)
 // Detalhes: docs/IA.md
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -37,20 +37,32 @@ Regras: use o NCM como fonte principal e a descrição para desempatar. Se não 
 Confiança de 0 a 0.95 (nunca 1: a revisão humana é obrigatória). Justificativa em português, uma frase curta citando o anexo ou artigo quando souber.
 Responda SOMENTE com um array JSON: [{"id": "...", "tratamento": "...", "confianca": 0.0, "justificativa": "..."}], um item por produto, na mesma ordem.`
 
+// Modelos tentados em ordem. Se o Google aposentar um (resposta 404), passa para o próximo.
+// IA_MODELO, se definido, vem na frente. Lista conferida em 15/12/2026 (ai.google.dev).
+const MODELOS_GEMINI = ['gemini-3.5-flash-lite', 'gemini-3.8-flash']
+
 async function chamarGemini(chave: string, produtos: Entrada[]): Promise<string> {
-  const modelo = Deno.env.get('IA_MODELO') ?? 'gemini-2.5-flash'
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: INSTRUCOES }] },
-      contents: [{ role: 'user', parts: [{ text: JSON.stringify(produtos) }] }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0 },
-    }),
-  })
-  if (!r.ok) throw new Error(`Gemini respondeu ${r.status}`)
-  const dados = await r.json()
-  return dados?.candidates?.[0]?.content?.parts?.[0]?.text ?? ''
+  const preferido = Deno.env.get('IA_MODELO')
+  const modelos = preferido ? [preferido, ...MODELOS_GEMINI.filter((m) => m !== preferido)] : MODELOS_GEMINI
+  for (const modelo of modelos) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: INSTRUCOES }] },
+        contents: [{ role: 'user', parts: [{ text: JSON.stringify(produtos) }] }],
+        generationConfig: { responseMimeType: 'application/json', temperature: 0 },
+      }),
+    })
+    if (r.status === 404) {
+      console.warn(`classificar: modelo ${modelo} indisponível, tentando o próximo`)
+      continue
+    }
+    if (!r.ok) throw new Error(`Gemini (${modelo}) respondeu ${r.status}: ${(await r.text()).slice(0, 300)}`)
+    const dados = await r.json()
+    return dados?.candidates?.[0]?.content?.parts?.[0]?.text ?? ''
+  }
+  throw new Error('Nenhum modelo Gemini da lista está disponível; atualize MODELOS_GEMINI ou defina IA_MODELO')
 }
 
 async function chamarClaude(chave: string, produtos: Entrada[]): Promise<string> {
