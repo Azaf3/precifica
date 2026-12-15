@@ -79,6 +79,7 @@ export function Notas({ repo, empresa, produtos, aoImportar, aoVerProdutos }: Pr
     <>
       <div className="cabecalho">
         <div>
+          <span className="sobre mono">✦ Importação</span>
           <h2>Notas fiscais</h2>
           <p className="suave">Suba os XMLs de compra e de venda de um período típico, de preferência o último mês inteiro.</p>
         </div>
@@ -95,6 +96,9 @@ export function Notas({ repo, empresa, produtos, aoImportar, aoVerProdutos }: Pr
         onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && entrada.current?.click()}
         aria-label="Selecionar arquivos XML"
       >
+        <span className="upload-icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </span>
         <strong style={{ fontSize: 18 }}>{processando ? 'Lendo as notas...' : 'Arraste os XMLs aqui ou clique para escolher'}</strong>
         <span className="suave pequeno">NF-e e NFC-e. Os arquivos são lidos neste navegador e não são enviados para nenhum servidor.</span>
         <input ref={entrada} type="file" accept=".xml,text/xml,application/xml" multiple hidden onChange={(e) => e.target.files && processar(e.target.files)} />

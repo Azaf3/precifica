@@ -79,6 +79,7 @@ export function Produtos({ repo, produtos, salvar, aoImportar }: Props) {
     <>
       <div className="cabecalho">
         <div>
+          <span className="sobre mono">✦ Classificação na Reforma</span>
           <h2>Produtos</h2>
           <p className="suave">
             {pendentes.length > 0

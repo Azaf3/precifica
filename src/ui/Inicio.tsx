@@ -1,7 +1,9 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { simularPorAno } from '../core/calculo'
 import { pct, reais } from '../core/formatar'
+import { CBS_REFERENCIA_2027, PARAMETROS, parametrosDoAno } from '../core/parametros'
 import type { ProdutoRegular } from '../core/tipos'
+import { CampoDeFluxo } from './CampoDeFluxo'
 import { Logo } from './Logo'
 import { BotaoTema } from './Tema'
 import { useEfeitos } from './efeitos'
@@ -41,8 +43,12 @@ const EXEMPLOS: { nome: string; regime: string; produto: ProdutoRegular }[] = [
   },
 ]
 
+const P2027 = parametrosDoAno(2027)
+const CBS_REF = pct(CBS_REFERENCIA_2027)
+const ULTIMO_ANO = PARAMETROS[PARAMETROS.length - 1].ano
+
 const RECURSOS = [
-  { id: 'xml', titulo: 'A nota é lida no seu navegador', texto: 'Suba os XMLs de compra e venda. O arquivo não sai do computador: só o resumo dos produtos vai para a nuvem.' },
+  { id: 'xml', titulo: 'A nota é lida no seu navegador', texto: 'Suba os XMLs de compra e venda. O arquivo não sai do computador: só um resumo das notas e dos produtos vai para a nuvem.' },
   { id: 'ia', titulo: 'IA que explica o porquê', texto: 'Regras por NCM e IA sugerem se cada item paga a alíquota cheia, tem redução ou é zero, sempre com justificativa para você conferir.' },
   { id: 'anos', titulo: 'O preço certo, ano a ano', texto: 'De 2026 a 2033, quanto cobrar para manter o mesmo lucro de hoje. Valores oficiais e projeções separados na tela.' },
   { id: 'simples', titulo: 'Simples: puro ou híbrido', texto: 'Compara os dois modelos com a sua carteira real de clientes e mostra qual deixa você mais competitivo.' },
@@ -55,7 +61,7 @@ const PASSOS = [
 ]
 
 const DATAS = [
-  ['1º jan 2027', 'CBS substitui PIS e Cofins', 'Referência de 10,5%, fixada pela Resolução do Senado nº 61/2026'],
+  ['1º jan 2027', 'CBS substitui PIS e Cofins', `Referência de ${CBS_REF}, fixada pela Resolução do Senado nº 61/2026`],
   ['1 a 31 mar 2027', 'Janela do Simples', 'Quem optar pelo híbrido recolhe por fora a partir do 2º semestre'],
   ['2029 a 2032', 'ICMS e ISS caem 10% ao ano', 'O IBS entra no lugar, aos poucos'],
   ['2033', 'Fim da transição', 'Só CBS e IBS sobre o consumo'],
@@ -63,7 +69,7 @@ const DATAS = [
 
 const PERGUNTAS = [
   ['Preciso entender de imposto para usar?', 'Não. Você sobe as notas e o sistema faz a conta. Cada resultado vem explicado em linguagem simples, e o relatório traz as premissas para o contador conferir.'],
-  ['Minhas notas ficam guardadas em algum servidor?', 'Não. O XML é lido no seu navegador. Só o resumo dos produtos (descrição, NCM, preço médio e custo) é salvo, protegido para que apenas a sua equipe veja.'],
+  ['Minhas notas ficam guardadas em algum servidor?', 'Não. O XML é lido no seu navegador e não é enviado. Ficam salvos só um resumo dos produtos (descrição, NCM, preço médio, custo e volume) e de cada nota (número, data e valor total, para não contar a mesma nota duas vezes), visíveis apenas para a sua equipe.'],
   ['Os números de 2028 em diante são oficiais?', 'Ainda não. 2027 usa a alíquota oficial; os anos seguintes são projeções, marcadas na tela, e mudam quando o Senado fixar cada valor.'],
   ['A IA pode errar a classificação?', 'Pode, por isso toda sugestão da IA fica marcada para revisão até alguém confirmar. Ela sempre mostra a justificativa da escolha.'],
   ['Serve para empresa do Simples Nacional?', 'Sim, e é onde ele mais ajuda: compara o modelo puro com o híbrido usando os seus produtos e o seu mix de clientes.'],
@@ -145,6 +151,7 @@ export function Inicio({ aoDemo, aoEntrar, logado, semNuvem }: Props) {
 
   return (
     <div className="inicio">
+      <CampoDeFluxo />
       <header className="nav-flutuante">
         <Logo href="#topo" />
         <nav aria-label="Seções da página">
@@ -185,8 +192,8 @@ export function Inicio({ aoDemo, aoEntrar, logado, semNuvem }: Props) {
             )}
           </div>
           <dl className="numeros">
-            <div><dt className="num">10,5%</dt><dd className="mono">CBS de referência em 2027</dd></div>
-            <div><dt className="num">8 anos</dt><dd className="mono">de transição até 2033</dd></div>
+            <div><dt className="num">{CBS_REF}</dt><dd className="mono">CBS de referência em 2027</dd></div>
+            <div><dt className="num">{PARAMETROS.length} anos</dt><dd className="mono">de transição até {ULTIMO_ANO}</dd></div>
             <div><dt className="num">4</dt><dd className="mono">faixas de alíquota</dd></div>
           </dl>
         </div>
@@ -200,7 +207,7 @@ export function Inicio({ aoDemo, aoEntrar, logado, semNuvem }: Props) {
 
           <div className="vidro chip-a">
             <span className="mono rotulo">CBS 2027</span>
-            <strong className="num">10,4% <small>+ IBS 0,1%</small></strong>
+            <strong className="num">{pct(P2027.cbs)} <small>+ IBS {pct(P2027.ibs)}</small></strong>
           </div>
 
           <figure className="vidro chip-exemplo" aria-live="polite" aria-label="Exemplo calculado pelo simulador">

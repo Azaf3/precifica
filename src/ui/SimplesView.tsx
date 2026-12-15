@@ -51,7 +51,7 @@ export function SimplesView({ empresa, produtos, irPara }: Props) {
     <>
       <div className="cabecalho">
         <div>
-          <span className="suave">Recomendação para 2027, com {pct(r.vendasParaEmpresas, 0)} das vendas para empresas</span>
+          <span className="sobre mono">✦ Recomendação para 2027 · {pct(r.vendasParaEmpresas, 0)} das vendas para empresas</span>
           <h2>
             {empate ? 'Os dois modelos empatam: fique no ' : 'Vale mais o '}
             <span style={{ color: 'var(--destaque)' }}>{hibrido && !empate ? 'Simples híbrido' : 'Simples puro'}</span>
@@ -60,7 +60,7 @@ export function SimplesView({ empresa, produtos, irPara }: Props) {
       </div>
 
       <div className="grade-2">
-        <div className="cartao luz" style={{ display: 'grid', gap: 14 }}>
+        <div className="cartao luz cartao-destaque" style={{ display: 'grid', gap: 14 }}>
           <h3>Custo para os seus clientes no período</h3>
           <Barra valor={r.totalPuro} maximo={maior} cor={!hibrido || empate ? 'var(--destaque)' : 'var(--apagado)'} rotulo={<>Puro: <span className="num">{reais(r.totalPuro)}</span></>} />
           <Barra valor={r.totalHibrido} maximo={maior} cor={hibrido && !empate ? 'var(--destaque)' : 'var(--apagado)'} rotulo={<>Híbrido: <span className="num">{reais(r.totalHibrido)}</span></>} />

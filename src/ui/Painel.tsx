@@ -12,6 +12,7 @@ import { Relatorio } from './Relatorio'
 import { SimplesView } from './SimplesView'
 import { Aviso, Carregando } from './comum'
 import { useEfeitos } from './efeitos'
+import { CampoDeFluxo } from './CampoDeFluxo'
 
 /**
  * Painel de uma empresa: menu lateral e a seção aberta.
@@ -74,8 +75,10 @@ export function Painel({ repo, empresa, aoTrocarEmpresa, aoAtualizarEmpresa }: P
 
   return (
     <div className="app">
+      <CampoDeFluxo intensidade={0.4} />
       <nav className="lateral" aria-label="Seções">
         <div className="empresa-atual">
+          <span className="avatar" aria-hidden="true">{empresa.nome.trim().slice(0, 1).toUpperCase()}</span>
           <strong>{empresa.nome}</strong>
           <span className="pequeno suave num">{mascararCnpj(empresa.cnpj)}</span>
           <span className="pequeno suave">{NOME_REGIME[empresa.regime]}</span>

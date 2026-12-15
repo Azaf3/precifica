@@ -3,6 +3,7 @@ import { resumirRegular, resumirSimples, type EmpresaRegistro, type ProdutoRegis
 import { mascararCnpj } from '../core/cnpj'
 import { pct, reais } from '../core/formatar'
 import { NOME_TRATAMENTO, PARAMETROS } from '../core/parametros'
+import { PARCELA_PIS_COFINS_PADRAO } from '../core/simples'
 import { NOME_REGIME } from './nomes'
 
 /**
@@ -22,6 +23,7 @@ export function Relatorio({ empresa, produtos }: { empresa: EmpresaRegistro; pro
     <>
       <div className="cabecalho nao-imprimir">
         <div>
+          <span className="sobre mono">✦ Para o contador</span>
           <h2>Relatório</h2>
           <p className="suave">Resumo para conferir com o contador. Use "Salvar como PDF" na janela de impressão.</p>
         </div>
@@ -124,7 +126,7 @@ export function Relatorio({ empresa, produtos }: { empresa: EmpresaRegistro; pro
             <li>Fornecedores retiram PIS/Cofins do preço quando esses tributos deixam de existir (repasse neutro).</li>
             <li>CBS e IBS calculados por fora, sobre o valor sem ICMS/ISS.</li>
             <li>Preços, custos e volumes vêm da média das notas importadas.</li>
-            {simples && <li>No Simples, a parte de PIS/Cofins dentro do DAS foi estimada em 15,5%, como nos Anexos I e III.</li>}
+            {simples && <li>No Simples, a parte de PIS/Cofins dentro do DAS foi estimada em {pct(PARCELA_PIS_COFINS_PADRAO)}, como nos Anexos I e III.</li>}
           </ul>
         </section>
 

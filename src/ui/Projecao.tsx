@@ -1,6 +1,6 @@
 import { resumirRegular, type EmpresaRegistro, type ProdutoRegistro } from '../core/carteira'
 import { pct, reais } from '../core/formatar'
-import { PARAMETROS } from '../core/parametros'
+import { IBS_CHEIO_ESTIMADO, PARAMETROS } from '../core/parametros'
 import type { Secao } from './Painel'
 import { Aviso, Selo } from './comum'
 
@@ -55,7 +55,7 @@ export function Projecao({ empresa, produtos, irPara }: Props) {
     <>
       <div className="cabecalho">
         <div>
-          <span className="suave">Para manter o lucro de hoje em 2027</span>
+          <span className="sobre mono">✦ Para manter o lucro de hoje em 2027</span>
           <h2>
             {sobe ? 'Seu faturamento precisa subir' : 'Seu faturamento pode cair'}{' '}
             <span className={sobe ? 'sobe' : 'desce'}>{pct(Math.abs(a2027.variacao))}</span>
@@ -77,15 +77,15 @@ export function Projecao({ empresa, produtos, irPara }: Props) {
 
       <div className="grade-3">
         <div className="cartao luz kpi">
-          <span className="suave pequeno">Faturamento do período, hoje</span>
+          <span className="rotulo-kpi mono">Faturamento do período, hoje</span>
           <span className="numero-grande" style={{ fontSize: 'clamp(26px,4vw,36px)' }}>{reais(a2027.faturamentoHoje)}</span>
         </div>
         <div className="cartao luz kpi">
-          <span className="suave pequeno">Necessário em 2027 (com CBS/IBS)</span>
+          <span className="rotulo-kpi mono">Necessário em 2027 (com CBS/IBS)</span>
           <span className="numero-grande" style={{ fontSize: 'clamp(26px,4vw,36px)' }}>{reais(a2027.faturamentoNecessario)}</span>
         </div>
-        <div className="cartao luz kpi">
-          <span className="suave pequeno">Diferença no período</span>
+        <div className={`cartao luz kpi kpi-destaque ${sobe ? 'kpi-sobe' : 'kpi-desce'}`}>
+          <span className="rotulo-kpi mono">Diferença no período</span>
           <span className={`numero-grande ${sobe ? 'sobe' : 'desce'}`} style={{ fontSize: 'clamp(26px,4vw,36px)' }}>
             {sobe ? '+' : '−'}{reais(Math.abs(a2027.faturamentoNecessario - a2027.faturamentoHoje))}
           </span>
@@ -124,7 +124,7 @@ export function Projecao({ empresa, produtos, irPara }: Props) {
         </div>
         <p className="pequeno suave">
           2026 é ano de teste (sem mudança no preço). 2027 usa a alíquota oficial. De 2028 em diante, os números seguem a
-          projeção do IBS cheio em 18,7% e mudam quando o Senado fixar as alíquotas de cada ano.
+          projeção do IBS cheio em {pct(IBS_CHEIO_ESTIMADO)} e mudam quando o Senado fixar as alíquotas de cada ano.
         </p>
       </section>
 
