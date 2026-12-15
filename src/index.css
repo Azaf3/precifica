@@ -1,0 +1,96 @@
+/* Precifica: tokens e base. Tema escuro neutro (sem tom azulado). */
+:root {
+  --fundo: #0e0e0f;
+  --painel: #161617;
+  --painel-2: #1d1d1f;
+  --linha: #2a2a2c;
+  --texto: #ecebe6;
+  --suave: #a09e97;
+  --apagado: #6d6b66;
+  --destaque: #c6f432;      /* verde-lima: ações e o número principal */
+  --destaque-texto: #10120a;
+  --sobe: #ff7a59;          /* preço que sobe */
+  --desce: #79e0a6;         /* preço que cai */
+  --alerta: #f2c94c;
+  --raio: 10px;
+  --fonte: 'Schibsted Grotesk', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 80px; }
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 16px/1.55 var(--fonte);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+h1, h2, h3 { line-height: 1.1; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+h1 { font-size: clamp(34px, 5vw, 54px); }
+h2 { font-size: clamp(24px, 3vw, 32px); }
+h3 { font-size: 18px; }
+p { margin: 0; }
+a { color: var(--destaque); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.suave { color: var(--suave); }
+.pequeno { font-size: 14px; }
+.sobe { color: var(--sobe); }
+.desce { color: var(--desce); }
+
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 18px; border-radius: var(--raio);
+  border: 1px solid var(--linha); background: var(--painel-2); cursor: pointer;
+  font-weight: 600; text-decoration: none; color: var(--texto);
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.botao:hover { border-color: var(--apagado); }
+.botao:active { transform: translateY(1px); }
+.botao:disabled { opacity: .5; cursor: not-allowed; }
+.botao.principal { background: var(--destaque); color: var(--destaque-texto); border-color: var(--destaque); }
+.botao.principal:hover { filter: brightness(1.05); }
+.botao.fantasma { background: transparent; }
+
+.campo { display: grid; gap: 6px; }
+.campo label { font-size: 14px; color: var(--suave); }
+.campo input, .campo select {
+  min-height: 44px; padding: 0 12px; border-radius: var(--raio);
+  border: 1px solid var(--linha); background: var(--fundo); font-size: 16px;
+}
+.campo input[aria-invalid='true'] { border-color: var(--sobe); }
+.campo .erro { color: var(--sobe); font-size: 14px; }
+.campo .ajuda { color: var(--apagado); font-size: 13px; }
+
+.cartao { background: var(--painel); border: 1px solid var(--linha); border-radius: 14px; padding: 20px; }
+.aviso { border-left: 3px solid var(--alerta); background: #1e1b12; padding: 12px 14px; border-radius: 8px; font-size: 15px; }
+.aviso.erro { border-color: var(--sobe); background: #211512; }
+.aviso.ok { border-color: var(--desce); background: #122019; }
+
+.selo {
+  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: var(--painel-2); border: 1px solid var(--linha); color: var(--suave); white-space: nowrap;
+}
+.selo.zero { color: var(--desce); border-color: #2c4a3a; }
+.selo.reducao60, .selo.reducao30 { color: var(--alerta); border-color: #4a4224; }
+.selo.padrao { color: var(--texto); }
+
+.tabela-rolagem { overflow-x: auto; border: 1px solid var(--linha); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th { text-align: left; font-weight: 600; color: var(--suave); font-size: 13px; padding: 10px 12px; border-bottom: 1px solid var(--linha); white-space: nowrap; }
+td { padding: 10px 12px; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+td.dir, th.dir { text-align: right; }
+
+.carregando { display: grid; place-items: center; min-height: 40vh; color: var(--suave); }
+.girando { width: 22px; height: 22px; border: 2px solid var(--linha); border-top-color: var(--destaque); border-radius: 50%; animation: gira .8s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
