@@ -5,11 +5,11 @@ quanto cobrar de 2026 a 2033 para manter o lucro de hoje, e, se for do Simples, 
 
 **No ar:** https://azaf3.github.io/precifica/ · clique em "Ver com dados de exemplo" para usar sem criar conta.
 
-![Página inicial do Precifica no tema escuro](docs/capturas/inicio-escuro.png)
+![Página inicial do Precifica](docs/capturas/inicio-claro.png)
 
-| Preços até 2033 (tema claro) | Recursos |
+| Preços até 2033 | Tema escuro |
 |---|---|
-| ![Projeção de preços por ano](docs/capturas/projecao-claro.png) | ![Blocos de recursos](docs/capturas/recursos.png) |
+| ![Projeção de preços por ano](docs/capturas/projecao-claro.png) | ![Página inicial no tema escuro](docs/capturas/inicio-escuro.png) |
 
 ## Por que existe
 
@@ -27,7 +27,7 @@ a se preparar. Quem é do Simples ainda tem uma decisão com prazo: a próxima j
 - **Compara Simples puro x híbrido** pela carteira real de produtos e clientes.
 - **Relatório** para levar ao contador, com premissas e fonte legal de cada alíquota.
 - **Multiempresa com papéis** (dono, editor, leitor) e histórico de alterações.
-- **Tema escuro e claro**, responsivo, com animações que respeitam quem prefere menos movimento.
+- **Tema claro (principal) e escuro**, responsivo, com animações que respeitam quem prefere menos movimento.
 
 ## Stack
 

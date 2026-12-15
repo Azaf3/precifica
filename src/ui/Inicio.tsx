@@ -161,47 +161,77 @@ export function Inicio({ aoDemo, aoEntrar, logado, semNuvem }: Props) {
       </header>
 
       <section className="heroi" id="topo">
-        <div className="pontos" aria-hidden="true" />
+        <p className="vertical mono" aria-hidden="true">© 2026 Precifica · Reforma Tributária</p>
         <div className="heroi-texto revela">
-          <span className="etiqueta">CBS de 10,5% em 2027 · alíquota oficial</span>
-          <h1>Preço certo.<br /><span className="brilha">Lucro intacto.</span></h1>
+          <div className="heroi-meta mono">
+            <span>Simulador de preços</span>
+            <span>Reforma Tributária ↗</span>
+          </div>
+          <h1 className="display" aria-label="Preço certo para 2027">
+            <span aria-hidden="true">Preço</span>
+            <span aria-hidden="true" className="brilha">certo</span>
+            <span aria-hidden="true">pra 2<i className="estrela">✦</i>27</span>
+          </h1>
           <p className="lead">
             A Reforma Tributária muda o imposto de lugar no seu preço. Suba as notas fiscais e veja, produto por produto,
             quanto cobrar até 2033 para continuar ganhando o mesmo.
           </p>
           <div className="acoes">
-            <button className="botao principal" onClick={aoDemo}>Ver com dados de exemplo</button>
-            {!semNuvem && <button className="botao" onClick={aoEntrar}>{logado ? 'Abrir meu painel' : 'Usar com a minha empresa'}</button>}
+            <button className="botao principal" onClick={aoDemo}>Ver demonstração</button>
+            {!semNuvem && (
+              <button className="botao-link mono" onClick={aoEntrar}>
+                {logado ? 'Abrir meu painel' : 'Usar com a minha empresa'} <span aria-hidden="true">↗</span>
+              </button>
+            )}
           </div>
-          <ul className="fichas" aria-label="O que o sistema usa">
-            <li>NF-e e NFC-e</li><li>IA com revisão</li><li>2026 a 2033</li><li>Simples puro x híbrido</li>
-          </ul>
+          <dl className="numeros">
+            <div><dt className="num">10,5%</dt><dd className="mono">CBS de referência em 2027</dd></div>
+            <div><dt className="num">8 anos</dt><dd className="mono">de transição até 2033</dd></div>
+            <div><dt className="num">4</dt><dd className="mono">faixas de alíquota</dd></div>
+          </dl>
         </div>
 
-        <figure className="nota-exemplo revela" style={{ '--atraso': '150ms' } as CSSProperties} aria-label="Exemplos de resultado calculados pelo simulador">
-          <div className="nota-topo">
-            <span>Simulação 2027</span>
-            <span className="num">CBS 10,4% + IBS 0,1%</span>
+        <div className="palco revela" style={{ '--atraso': '120ms' } as CSSProperties}>
+          <div className="esfera" aria-hidden="true"><span /><span /></div>
+          <svg className="orbita" viewBox="0 0 600 600" aria-hidden="true">
+            <ellipse cx="300" cy="300" rx="285" ry="120" transform="rotate(-24 300 300)" />
+          </svg>
+          <span className="coordenadas mono" aria-hidden="true">X 2027.01<br />Y 2033.12</span>
+
+          <div className="vidro chip-a">
+            <span className="mono rotulo">CBS 2027</span>
+            <strong className="num">10,4% <small>+ IBS 0,1%</small></strong>
           </div>
-          {linhas.map(({ nome, regime, produto, r }, i) => (
-            <div className={`nota-linha ${i === ativo ? 'ativa' : ''}`} key={nome}>
-              <div>
+
+          <figure className="vidro chip-exemplo" aria-live="polite" aria-label="Exemplo calculado pelo simulador">
+            {linhas.map(({ nome, regime, produto, r }, i) => (
+              <div key={nome} className={`exemplo ${i === ativo ? 'ativo' : ''}`} aria-hidden={i !== ativo}>
+                <span className="mono rotulo">{regime}</span>
                 <strong>{nome}</strong>
-                <span className="pequeno suave">{regime}</span>
+                <div className="num exemplo-valores">
+                  <span className="riscado">{reais(produto.precoVenda)}</span>
+                  <span>{reais(r.precoFinal)}</span>
+                  <span className={`variacao ${r.variacao > 0 ? 'sobe' : 'desce'}`}>{pct(r.variacao, 1, true)}</span>
+                </div>
               </div>
-              <div className="nota-valores num">
-                <span className="suave riscado">{reais(produto.precoVenda)}</span>
-                <strong>{reais(r.precoFinal)}</strong>
-                <span className={`variacao ${r.variacao > 0 ? 'sobe' : 'desce'}`}>{pct(r.variacao, 1, true)}</span>
-              </div>
+            ))}
+            <div className="pontinhos" aria-hidden="true">
+              {linhas.map((l, i) => <i key={l.nome} className={i === ativo ? 'ativo' : ''} />)}
             </div>
-          ))}
-          <figcaption className="pequeno suave">
-            Mesmo lucro de hoje. O serviço sobe porque tem pouca compra para gerar crédito; o comércio pode cobrar menos
-            porque passa a recuperar o imposto das compras.
-          </figcaption>
-        </figure>
-        <div className="horizonte" aria-hidden="true" />
+          </figure>
+
+          <div className="vidro chip-c">
+            <span className="mono rotulo">Simples Nacional</span>
+            <strong>Puro ou híbrido?</strong>
+            <span className="mono seta" aria-hidden="true">↗</span>
+          </div>
+          <span className="faisca f1" aria-hidden="true">✦</span>
+          <span className="faisca f2" aria-hidden="true">✦</span>
+        </div>
+        <p className="heroi-nota pequeno suave">
+          Exemplos com o mesmo lucro de hoje: o serviço sobe porque tem pouca compra para gerar crédito; o comércio pode cobrar
+          menos porque passa a recuperar o imposto das compras.
+        </p>
       </section>
 
       <section className="secao" id="recursos">

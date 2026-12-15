@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 /**
  * Tema claro/escuro. A escolha fica salva neste navegador; sem escolha, abre no
- * escuro. O index.html aplica o tema antes do React carregar,
+ * claro (tema principal). O index.html aplica o tema antes do React carregar,
  * para a página não piscar na cor errada.
  */
 
@@ -10,7 +10,7 @@ type Tema = 'escuro' | 'claro'
 const CHAVE = 'precifica-tema'
 
 function temaAtual(): Tema {
-  return document.documentElement.dataset.tema === 'claro' ? 'claro' : 'escuro'
+  return document.documentElement.dataset.tema === 'escuro' ? 'escuro' : 'claro'
 }
 
 export function BotaoTema() {
@@ -18,7 +18,7 @@ export function BotaoTema() {
 
   useEffect(() => {
     document.documentElement.dataset.tema = tema
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tema === 'claro' ? '#fbf6f1' : '#0a0605')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tema === 'claro' ? '#f4f1fc' : '#0c0a14')
   }, [tema])
 
   function trocar() {
