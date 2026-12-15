@@ -3,7 +3,7 @@
 Simulador de preços para a Reforma Tributária. A empresa sobe os XMLs das notas fiscais e vê, produto por produto,
 quanto cobrar de 2026 a 2033 para manter o lucro de hoje, e, se for do Simples, se vale mais o modelo puro ou o híbrido.
 
-**Demonstração:** abra o app e clique em "Ver com dados de exemplo". Não precisa criar conta.
+**No ar:** https://azaf3.github.io/precifica/ · clique em "Ver com dados de exemplo" para usar sem criar conta.
 
 ## Por que existe
 
