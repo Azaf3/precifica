@@ -171,8 +171,9 @@
 .vis-simples { display: grid; grid-template-columns: 1fr 1fr; padding: 5px; border-radius: 999px; border: 1px solid var(--linha); background: var(--painel-2); }
 .vis-simples span { position: relative; z-index: 1; text-align: center; padding: 10px; font: 500 12px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
 .vis-simples i { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px); border-radius: 999px; background: var(--tinta); animation: alterna 4s ease-in-out infinite; }
-.vis-simples span:nth-child(1) { animation: cor1 4s ease-in-out infinite; }
-.vis-simples span:nth-child(2) { animation: cor2 4s ease-in-out infinite; }
+/* Cores da posição parada (vale também para quem desliga animações) */
+.vis-simples span:nth-child(1) { color: var(--tinta-texto); animation: cor1 4s ease-in-out infinite; }
+.vis-simples span:nth-child(2) { color: var(--suave); animation: cor2 4s ease-in-out infinite; }
 @keyframes alterna { 0%, 40% { transform: translateX(0); } 50%, 90% { transform: translateX(100%); } }
 @keyframes cor1 { 0%, 40% { color: var(--tinta-texto); } 50%, 90% { color: var(--suave); } }
 @keyframes cor2 { 0%, 40% { color: var(--suave); } 50%, 90% { color: var(--tinta-texto); } }
