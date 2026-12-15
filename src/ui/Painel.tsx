@@ -11,6 +11,7 @@ import { Projecao } from './Projecao'
 import { Relatorio } from './Relatorio'
 import { SimplesView } from './SimplesView'
 import { Aviso, Carregando } from './comum'
+import { useEfeitos } from './efeitos'
 
 /**
  * Painel de uma empresa: menu lateral e a seção aberta.
@@ -40,6 +41,7 @@ export function Painel({ repo, empresa, aoTrocarEmpresa, aoAtualizarEmpresa }: P
   const [produtos, setProdutos] = useState<ProdutoRegistro[] | null>(null)
   const [secao, setSecao] = useState<Secao>('projecao')
   const [erro, setErro] = useState('')
+  useEfeitos(secao)
 
   useEffect(() => {
     repo.listarProdutos(empresa.id)

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useState, type FormEvent } from 'react'
 import { Aviso, Campo } from './comum'
+import { BotaoTema } from './Tema'
 
 /** Login, cadastro e recuperação de senha, com e-mail e senha do Supabase Auth. */
 
@@ -77,6 +78,7 @@ export function Entrar({ sb, aoVoltar, aoEntrar }: { sb: SupabaseClient; aoVolta
         <button className="marca botao fantasma" style={{ border: 0, padding: 0 }} onClick={aoVoltar}>
           Precifica<span>2027</span>
         </button>
+        <BotaoTema />
       </header>
       <main style={{ maxWidth: 420, margin: '0 auto', padding: '48px 16px', display: 'grid', gap: 20 }}>
         <h2>{titulos[modo]}</h2>

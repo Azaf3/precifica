@@ -16,7 +16,8 @@ Organizado como backlog: o MVP está pronto; daqui para frente, por ordem de val
 - [ ] Importar ZIP com centenas de XMLs (ler em Web Worker para não travar a tela)
 
 ## Sprint 4: vitrine
-- [ ] Capturas de tela e GIF no README
+- [x] Capturas de tela no README (`docs/capturas/`)
+- [ ] GIF curto do fluxo para redes sociais
 - [ ] Testes de tela com Playwright no CI
 - [ ] Página de planos (grátis com 1 empresa, pago para escritório)
 

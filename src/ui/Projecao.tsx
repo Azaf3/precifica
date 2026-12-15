@@ -76,15 +76,15 @@ export function Projecao({ empresa, produtos, irPara }: Props) {
       )}
 
       <div className="grade-3">
-        <div className="cartao kpi">
+        <div className="cartao luz kpi">
           <span className="suave pequeno">Faturamento do período, hoje</span>
           <span className="numero-grande" style={{ fontSize: 'clamp(26px,4vw,36px)' }}>{reais(a2027.faturamentoHoje)}</span>
         </div>
-        <div className="cartao kpi">
+        <div className="cartao luz kpi">
           <span className="suave pequeno">Necessário em 2027 (com CBS/IBS)</span>
           <span className="numero-grande" style={{ fontSize: 'clamp(26px,4vw,36px)' }}>{reais(a2027.faturamentoNecessario)}</span>
         </div>
-        <div className="cartao kpi">
+        <div className="cartao luz kpi">
           <span className="suave pequeno">Diferença no período</span>
           <span className={`numero-grande ${sobe ? 'sobe' : 'desce'}`} style={{ fontSize: 'clamp(26px,4vw,36px)' }}>
             {sobe ? '+' : '−'}{reais(Math.abs(a2027.faturamentoNecessario - a2027.faturamentoHoje))}
@@ -92,7 +92,7 @@ export function Projecao({ empresa, produtos, irPara }: Props) {
         </div>
       </div>
 
-      <section className="cartao" style={{ display: 'grid', gap: 16 }}>
+      <section className="cartao luz" style={{ display: 'grid', gap: 16 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
           <h3>Variação do total cobrado do cliente, ano a ano</h3>
           <span className="pequeno suave">Barras listradas são projeção (alíquota ainda não oficial)</span>

@@ -6,6 +6,7 @@ import type { Regime } from '../core/tipos'
 import { ErroDados, type Repositorio } from '../dados/repositorio'
 import { Painel } from './Painel'
 import { NOME_REGIME } from './nomes'
+import { BotaoTema } from './Tema'
 import { Aviso, Campo, Carregando } from './comum'
 
 /**
@@ -40,6 +41,7 @@ export function Empresas({ repo, rotuloUsuario, aoSair }: Props) {
       <div className="marca">Precifica<span>2027</span></div>
       <div className="usuario">
         <span className="pequeno suave">{rotuloUsuario}</span>
+        <BotaoTema />
         <button className="botao fantasma" onClick={aoSair}>{repo.modo === 'demo' ? 'Sair da demonstração' : 'Sair'}</button>
       </div>
     </header>

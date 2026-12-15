@@ -60,7 +60,7 @@ export function SimplesView({ empresa, produtos, irPara }: Props) {
       </div>
 
       <div className="grade-2">
-        <div className="cartao" style={{ display: 'grid', gap: 14 }}>
+        <div className="cartao luz" style={{ display: 'grid', gap: 14 }}>
           <h3>Custo para os seus clientes no período</h3>
           <Barra valor={r.totalPuro} maximo={maior} cor={!hibrido || empate ? 'var(--destaque)' : 'var(--apagado)'} rotulo={<>Puro: <span className="num">{reais(r.totalPuro)}</span></>} />
           <Barra valor={r.totalHibrido} maximo={maior} cor={hibrido && !empate ? 'var(--destaque)' : 'var(--apagado)'} rotulo={<>Híbrido: <span className="num">{reais(r.totalHibrido)}</span></>} />

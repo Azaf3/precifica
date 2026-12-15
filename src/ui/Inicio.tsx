@@ -1,10 +1,13 @@
+import { useEffect, useState, type CSSProperties } from 'react'
 import { simularPorAno } from '../core/calculo'
 import { pct, reais } from '../core/formatar'
 import type { ProdutoRegular } from '../core/tipos'
+import { BotaoTema } from './Tema'
+import { useEfeitos } from './efeitos'
 
 /**
- * Página pública do produto. A "nota" à direita é calculada na hora pelo
- * próprio motor, com dois casos de exemplo, para mostrar o resultado real.
+ * Página pública do produto. Os números da "nota" do topo são calculados na
+ * hora pelo próprio motor, com casos de exemplo.
  */
 
 const EXEMPLOS: { nome: string; regime: string; produto: ProdutoRegular }[] = [
@@ -12,44 +15,113 @@ const EXEMPLOS: { nome: string; regime: string; produto: ProdutoRegular }[] = [
     nome: 'Consultoria, 10 horas',
     regime: 'Lucro Presumido · ISS 5%',
     produto: {
-      precoVenda: 1500,
-      custoCompra: 300,
-      venda: { icms: 0.05, pis: 0.0065, cofins: 0.03 },
-      compra: { icms: 0, pis: 0, cofins: 0 },
-      creditaPisCofinsHoje: false,
-      creditaIcms: false,
-      tratamentoVenda: 'padrao',
-      tratamentoCompra: 'padrao',
+      precoVenda: 1500, custoCompra: 300,
+      venda: { icms: 0.05, pis: 0.0065, cofins: 0.03 }, compra: { icms: 0, pis: 0, cofins: 0 },
+      creditaPisCofinsHoje: false, creditaIcms: false, tratamentoVenda: 'padrao', tratamentoCompra: 'padrao',
     },
   },
   {
     nome: 'Refrigerante 2L',
     regime: 'Lucro Real · ICMS 20%',
     produto: {
-      precoVenda: 9.99,
-      custoCompra: 6.4,
-      venda: { icms: 0.2, pis: 0.0165, cofins: 0.076 },
-      compra: { icms: 0.2, pis: 0.0165, cofins: 0.076 },
-      creditaPisCofinsHoje: true,
-      creditaIcms: true,
-      tratamentoVenda: 'padrao',
-      tratamentoCompra: 'padrao',
+      precoVenda: 9.99, custoCompra: 6.4,
+      venda: { icms: 0.2, pis: 0.0165, cofins: 0.076 }, compra: { icms: 0.2, pis: 0.0165, cofins: 0.076 },
+      creditaPisCofinsHoje: true, creditaIcms: true, tratamentoVenda: 'padrao', tratamentoCompra: 'padrao',
+    },
+  },
+  {
+    nome: 'Arroz tipo 1, 5 kg',
+    regime: 'Lucro Presumido · cesta básica',
+    produto: {
+      precoVenda: 28.9, custoCompra: 21.5,
+      venda: { icms: 0.07, pis: 0.0065, cofins: 0.03 }, compra: { icms: 0.07, pis: 0.0065, cofins: 0.03 },
+      creditaPisCofinsHoje: false, creditaIcms: true, tratamentoVenda: 'zero', tratamentoCompra: 'zero',
     },
   },
 ]
 
+const RECURSOS = [
+  { id: 'xml', titulo: 'A nota é lida no seu navegador', texto: 'Suba os XMLs de compra e venda. O arquivo não sai do computador: só o resumo dos produtos vai para a nuvem.' },
+  { id: 'ia', titulo: 'IA que explica o porquê', texto: 'Regras por NCM e IA sugerem se cada item paga a alíquota cheia, tem redução ou é zero, sempre com justificativa para você conferir.' },
+  { id: 'anos', titulo: 'O preço certo, ano a ano', texto: 'De 2026 a 2033, quanto cobrar para manter o mesmo lucro de hoje. Valores oficiais e projeções separados na tela.' },
+  { id: 'simples', titulo: 'Simples: puro ou híbrido', texto: 'Compara os dois modelos com a sua carteira real de clientes e mostra qual deixa você mais competitivo.' },
+]
+
 const PASSOS = [
-  ['Suba os XMLs', 'Notas de compra e de venda do último mês. A leitura acontece no seu navegador; os arquivos não saem do computador.'],
-  ['Confira a classificação', 'Regras por NCM e IA sugerem se cada item paga a alíquota cheia, tem redução de 60%, de 30% ou é alíquota zero.'],
-  ['Veja o preço de cada ano', 'Quanto cobrar de 2026 a 2033 para manter o mesmo lucro, e se o Simples puro ou o híbrido deixa você mais competitivo.'],
+  ['Suba as notas', 'XMLs de um mês típico, de compra e de venda. NF-e e NFC-e.'],
+  ['Revise a classificação', 'Confirme o que a IA e as regras sugeriram e complete o que faltar.'],
+  ['Leve a decisão pronta', 'Preço de cada ano, comparação do Simples e relatório para o contador.'],
 ]
 
 const DATAS = [
-  ['1º jan 2027', 'CBS substitui PIS e Cofins', 'Referência de 10,5% fixada pela Resolução do Senado nº 61/2026'],
-  ['1 a 31 mar 2027', 'Nova janela do Simples', 'Quem optar pelo híbrido recolhe por fora a partir do 2º semestre'],
+  ['1º jan 2027', 'CBS substitui PIS e Cofins', 'Referência de 10,5%, fixada pela Resolução do Senado nº 61/2026'],
+  ['1 a 31 mar 2027', 'Janela do Simples', 'Quem optar pelo híbrido recolhe por fora a partir do 2º semestre'],
   ['2029 a 2032', 'ICMS e ISS caem 10% ao ano', 'O IBS entra no lugar, aos poucos'],
   ['2033', 'Fim da transição', 'Só CBS e IBS sobre o consumo'],
 ]
+
+const PERGUNTAS = [
+  ['Preciso entender de imposto para usar?', 'Não. Você sobe as notas e o sistema faz a conta. Cada resultado vem explicado em linguagem simples, e o relatório traz as premissas para o contador conferir.'],
+  ['Minhas notas ficam guardadas em algum servidor?', 'Não. O XML é lido no seu navegador. Só o resumo dos produtos (descrição, NCM, preço médio e custo) é salvo, protegido para que apenas a sua equipe veja.'],
+  ['Os números de 2028 em diante são oficiais?', 'Ainda não. 2027 usa a alíquota oficial; os anos seguintes são projeções, marcadas na tela, e mudam quando o Senado fixar cada valor.'],
+  ['A IA pode errar a classificação?', 'Pode, por isso toda sugestão da IA fica marcada para revisão até alguém confirmar. Ela sempre mostra a justificativa da escolha.'],
+  ['Serve para empresa do Simples Nacional?', 'Sim, e é onde ele mais ajuda: compara o modelo puro com o híbrido usando os seus produtos e o seu mix de clientes.'],
+]
+
+function Icone({ tipo }: { tipo: 'xml' | 'ia' | 'anos' | 'simples' | 'passo' }) {
+  const comum = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      {tipo === 'xml' && <><path {...comum} d="M7 3h7l4 4v14H7z" /><path {...comum} d="M14 3v4h4M10 13l-2 2 2 2M14 13l2 2-2 2" /></>}
+      {tipo === 'ia' && <><path {...comum} d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" /><path {...comum} d="M18 16l.8 2.2L21 19l-2.2.8L18 22l-.8-2.2L15 19l2.2-.8z" /></>}
+      {tipo === 'anos' && <><path {...comum} d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>}
+      {tipo === 'simples' && <><rect {...comum} x="3" y="7" width="18" height="10" rx="5" /><circle {...comum} cx="15" cy="12" r="3" /></>}
+      {tipo === 'passo' && <><path {...comum} d="M5 12h14M13 6l6 6-6 6" /></>}
+    </svg>
+  )
+}
+
+/** Desenhos pequenos dentro dos blocos de recursos. */
+function Visual({ id }: { id: string }) {
+  if (id === 'xml') {
+    return (
+      <div className="vis vis-xml" aria-hidden="true">
+        {['<det nItem="1">', '  <NCM>10063021</NCM>', '  <vProd>860.00</vProd>', '  <pICMS>7.00</pICMS>', '</det>'].map((l, i) => (
+          <code key={i}>{l}</code>
+        ))}
+        <span className="scanner" />
+      </div>
+    )
+  }
+  if (id === 'ia') {
+    return (
+      <div className="vis" aria-hidden="true" style={{ display: 'grid', gap: 14 }}>
+        <div className="vis-ia">
+          {['Padrão', 'Redução 60%', 'Redução 30%', 'Zero'].map((t, i) => <span key={t} style={{ '--i': i } as CSSProperties}>{t}</span>)}
+        </div>
+        <div className="vis-resposta">
+          <div><strong>Feijão carioca 1 kg</strong><span className="num">NCM 0713.33.19</span></div>
+          <span className="selo zero">Alíquota zero</span>
+          <p>Cesta básica nacional, Anexo I da LC 214/2025</p>
+          <span className="revisar">Aguardando sua revisão</span>
+        </div>
+      </div>
+    )
+  }
+  if (id === 'anos') {
+    const alturas = [30, 46, 46, 52, 58, 64, 72, 90]
+    return (
+      <div className="vis vis-anos" aria-hidden="true">
+        {alturas.map((h, i) => <span key={i} style={{ '--h': `${h}%`, '--i': i } as CSSProperties} />)}
+      </div>
+    )
+  }
+  return (
+    <div className="vis vis-simples" aria-hidden="true">
+      <span>Puro</span><span>Híbrido</span><i />
+    </div>
+  )
+}
 
 interface Props {
   aoDemo: () => void
@@ -59,74 +131,119 @@ interface Props {
 }
 
 export function Inicio({ aoDemo, aoEntrar, logado, semNuvem }: Props) {
+  useEfeitos()
   const linhas = EXEMPLOS.map((e) => ({ ...e, r: simularPorAno(e.produto, 2027) }))
+  const [ativo, setAtivo] = useState(0)
+
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const t = setInterval(() => setAtivo((a) => (a + 1) % EXEMPLOS.length), 3200)
+    return () => clearInterval(t)
+  }, [])
+
+  const rotuloEntrar = logado ? 'Abrir meu painel' : 'Entrar'
 
   return (
     <div className="inicio">
-      <header className="topo">
-        <div className="marca">Precifica<span>2027</span></div>
-        {!semNuvem && (
-          <button className="botao fantasma" onClick={aoEntrar}>{logado ? 'Abrir meu painel' : 'Entrar'}</button>
-        )}
+      <header className="nav-flutuante">
+        <a className="marca" href="#topo">Precifica<span>2027</span></a>
+        <nav aria-label="Seções da página">
+          <a href="#recursos">Recursos</a>
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#datas">Datas</a>
+          <a href="#perguntas">Perguntas</a>
+        </nav>
+        <div className="nav-acoes">
+          <BotaoTema />
+          {!semNuvem && <button className="botao fantasma pequeno" onClick={aoEntrar}>{rotuloEntrar}</button>}
+          <button className="botao principal pequeno" onClick={aoDemo}>Testar grátis</button>
+        </div>
       </header>
 
-      <section className="heroi">
-        <div className="heroi-texto">
-          <h1>Quanto o seu preço precisa mudar com a Reforma Tributária</h1>
+      <section className="heroi" id="topo">
+        <div className="pontos" aria-hidden="true" />
+        <div className="heroi-texto revela">
+          <span className="etiqueta">CBS de 10,5% em 2027 · alíquota oficial</span>
+          <h1>Preço certo.<br /><span className="brilha">Lucro intacto.</span></h1>
           <p className="lead">
-            A CBS entra em janeiro de 2027. Suba as notas fiscais da sua empresa e veja, produto por produto,
-            o preço que mantém o seu lucro em cada ano até 2033.
+            A Reforma Tributária muda o imposto de lugar no seu preço. Suba as notas fiscais e veja, produto por produto,
+            quanto cobrar até 2033 para continuar ganhando o mesmo.
           </p>
           <div className="acoes">
             <button className="botao principal" onClick={aoDemo}>Ver com dados de exemplo</button>
-            {!semNuvem && (
-              <button className="botao" onClick={aoEntrar}>{logado ? 'Abrir meu painel' : 'Usar com a minha empresa'}</button>
-            )}
+            {!semNuvem && <button className="botao" onClick={aoEntrar}>{logado ? 'Abrir meu painel' : 'Usar com a minha empresa'}</button>}
           </div>
-          {semNuvem && <p className="pequeno suave">Versão de demonstração: o login não está configurado neste endereço.</p>}
+          <ul className="fichas" aria-label="O que o sistema usa">
+            <li>NF-e e NFC-e</li><li>IA com revisão</li><li>2026 a 2033</li><li>Simples puro x híbrido</li>
+          </ul>
         </div>
 
-        <figure className="nota-exemplo" aria-label="Exemplo de resultado calculado pelo simulador">
+        <figure className="nota-exemplo revela" style={{ '--atraso': '150ms' } as CSSProperties} aria-label="Exemplos de resultado calculados pelo simulador">
           <div className="nota-topo">
             <span>Simulação 2027</span>
             <span className="num">CBS 10,4% + IBS 0,1%</span>
           </div>
-          {linhas.map(({ nome, regime, produto, r }) => (
-            <div className="nota-linha" key={nome}>
+          {linhas.map(({ nome, regime, produto, r }, i) => (
+            <div className={`nota-linha ${i === ativo ? 'ativa' : ''}`} key={nome}>
               <div>
                 <strong>{nome}</strong>
                 <span className="pequeno suave">{regime}</span>
               </div>
               <div className="nota-valores num">
-                <span className="suave">{reais(produto.precoVenda)}</span>
-                <span aria-hidden>→</span>
+                <span className="suave riscado">{reais(produto.precoVenda)}</span>
                 <strong>{reais(r.precoFinal)}</strong>
-                <span className={r.variacao > 0 ? 'sobe' : 'desce'}>{pct(r.variacao, 1, true)}</span>
+                <span className={`variacao ${r.variacao > 0 ? 'sobe' : 'desce'}`}>{pct(r.variacao, 1, true)}</span>
               </div>
             </div>
           ))}
           <figcaption className="pequeno suave">
-            Casos de exemplo, mesmo lucro de hoje. O serviço sobe porque tem pouca compra para gerar crédito;
-            a revenda cai porque passa a recuperar o tributo das compras.
+            Mesmo lucro de hoje. O serviço sobe porque tem pouca compra para gerar crédito; o comércio pode cobrar menos
+            porque passa a recuperar o imposto das compras.
           </figcaption>
         </figure>
+        <div className="horizonte" aria-hidden="true" />
       </section>
 
-      <section className="faixa">
-        <div className="faixa-conteudo passos">
-          {PASSOS.map(([titulo, texto], i) => (
-            <div key={titulo}>
-              <span className="passo-num num">{i + 1}</span>
-              <h3>{titulo}</h3>
-              <p className="suave">{texto}</p>
-            </div>
+      <section className="secao" id="recursos">
+        <div className="titulo-secao revela">
+          <span className="etiqueta">Recursos</span>
+          <h2>Tudo o que a conta precisa, em um lugar</h2>
+          <p className="suave">Da nota fiscal à decisão, sem planilha e sem juridiquês.</p>
+        </div>
+        <div className="bento">
+          {RECURSOS.map((r, i) => (
+            <article key={r.id} className={`cartao luz bloco bloco-${r.id} revela`} style={{ '--atraso': `${i * 90}ms` } as CSSProperties}>
+              <div className="bloco-icone"><Icone tipo={r.id as 'xml'} /></div>
+              <h3>{r.titulo}</h3>
+              <p className="suave pequeno">{r.texto}</p>
+              <Visual id={r.id} />
+            </article>
           ))}
         </div>
       </section>
 
-      <section className="secao">
-        <h2>As datas que mexem no seu preço</h2>
-        <div className="linha-tempo">
+      <section className="secao" id="como-funciona">
+        <div className="titulo-secao revela">
+          <span className="etiqueta">Como funciona</span>
+          <h2>Três passos, uma tarde de trabalho</h2>
+        </div>
+        <ol className="passos">
+          {PASSOS.map(([t, d], i) => (
+            <li key={t} className="cartao luz revela" style={{ '--atraso': `${i * 110}ms` } as CSSProperties}>
+              <span className="passo-num num">0{i + 1}</span>
+              <h3>{t}</h3>
+              <p className="suave pequeno">{d}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="secao" id="datas">
+        <div className="titulo-secao revela">
+          <span className="etiqueta">Calendário</span>
+          <h2>As datas que mexem no seu preço</h2>
+        </div>
+        <div className="linha-tempo revela">
           {DATAS.map(([quando, oque, detalhe]) => (
             <div key={quando}>
               <span className="num quando">{quando}</span>
@@ -137,9 +254,45 @@ export function Inicio({ aoDemo, aoEntrar, logado, semNuvem }: Props) {
         </div>
       </section>
 
-      <footer className="rodape pequeno suave">
-        Precifica é um simulador. Os números de 2028 em diante são projeções e mudam quando saírem as alíquotas oficiais.
-        Antes de mudar preços ou de regime, valide com o seu contador.
+      <section className="secao" id="perguntas">
+        <div className="titulo-secao revela">
+          <span className="etiqueta">Perguntas</span>
+          <h2>Dúvidas comuns</h2>
+        </div>
+        <div className="perguntas revela">
+          {PERGUNTAS.map(([p, r], i) => (
+            <details key={p} className="pergunta" open={i === 0}>
+              <summary>{p}</summary>
+              <p className="suave">{r}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section className="secao">
+        <div className="chamada revela">
+          <div className="pontos" aria-hidden="true" />
+          <span className="chamada-icone"><Icone tipo="anos" /></span>
+          <h2>Descubra seu preço de 2027 hoje</h2>
+          <p className="suave">A demonstração usa notas de uma mercearia fictícia e não precisa de cadastro.</p>
+          <button className="botao principal" onClick={aoDemo}>Abrir a demonstração</button>
+        </div>
+      </section>
+
+      <footer className="rodape">
+        <div>
+          <div className="marca">Precifica<span>2027</span></div>
+          <p>Preços prontos para a Reforma Tributária, a partir das suas notas fiscais.</p>
+        </div>
+        <nav aria-label="Rodapé">
+          <a href="#recursos">Recursos</a>
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#datas">Datas</a>
+          <a href="#perguntas">Perguntas</a>
+        </nav>
+        <p className="pequeno rodape-aviso">
+          Simulador para apoio à decisão. Os números de 2028 em diante são projeções. Antes de mudar preços ou regime, valide com o seu contador.
+        </p>
       </footer>
     </div>
   )
