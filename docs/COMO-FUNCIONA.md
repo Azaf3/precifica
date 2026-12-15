@@ -50,8 +50,8 @@ faz a conta com os produtos e o mix de clientes de verdade. A próxima janela pa
 
 ## O que o sistema faz, passo a passo
 
-1. **Lê os XMLs** das notas de compra e venda, no próprio navegador (os arquivos não vão para servidor nenhum).
-2. **Monta a lista de produtos** com preço médio, custo médio, volume e os impostos de hoje.
+1. **Recebe os produtos do jeito que a pessoa tiver**: digitando, por planilha, por foto/PDF da nota (lida pela IA) ou pelos XMLs (lidos no navegador, sem enviar o arquivo).
+2. **Monta a lista de produtos** com preço, custo, volume e os impostos de hoje. Sem nota fiscal, usa impostos típicos: ICMS de 18% para produtos e ISS de 5% para serviços.
 3. **Classifica cada produto** (padrão, redução de 60%, de 30% ou zero): primeiro por regras de NCM, depois pela IA
    no que sobrar. A pessoa revisa e confirma.
 4. **Calcula o preço de cada ano**, de 2026 a 2033, que mantém o mesmo lucro por unidade de hoje.

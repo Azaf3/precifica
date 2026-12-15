@@ -5,7 +5,7 @@ import { mascararCnpj } from '../core/cnpj'
 import { ErroDados, type Repositorio } from '../dados/repositorio'
 import { NOME_REGIME } from './nomes'
 import { ConfigEmpresa } from './ConfigEmpresa'
-import { Notas } from './Notas'
+import { Importar } from './Importar'
 import { Produtos } from './Produtos'
 import { Projecao } from './Projecao'
 import { Relatorio } from './Relatorio'
@@ -23,7 +23,7 @@ import { CampoDeFluxo } from './CampoDeFluxo'
 type Secao = 'notas' | 'produtos' | 'projecao' | 'simples' | 'relatorio' | 'empresa'
 
 const MENU: [Secao, string][] = [
-  ['notas', 'Notas fiscais'],
+  ['notas', 'Importar dados'],
   ['produtos', 'Produtos'],
   ['projecao', 'Preços até 2033'],
   ['simples', 'Simples: puro ou híbrido'],
@@ -106,7 +106,7 @@ export function Painel({ repo, empresa, aoTrocarEmpresa, aoAtualizarEmpresa }: P
         {!produtos ? (
           <Carregando texto="Carregando produtos..." />
         ) : secao === 'notas' ? (
-          <Notas repo={repo} empresa={empresa} produtos={produtos} aoImportar={async (lista) => { await salvar(lista); }} aoVerProdutos={() => setSecao('produtos')} />
+          <Importar repo={repo} empresa={empresa} produtos={produtos} salvar={salvar} aoVerProdutos={() => setSecao('produtos')} />
         ) : secao === 'produtos' ? (
           <Produtos repo={repo} produtos={produtos} salvar={salvar} aoImportar={() => setSecao('notas')} />
         ) : secao === 'projecao' ? (

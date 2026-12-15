@@ -66,7 +66,7 @@
 .numeros > div { padding: 2px 26px 2px 18px; border-left: 1px solid var(--linha-forte); }
 .numeros > div:first-child { border-left: 0; padding-left: 0; }
 .numeros dt { font-size: 24px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-.numeros dt::before { content: '✦'; font-size: 12px; color: var(--destaque); }
+.numeros dt::before { content: '✦' / ''; font-size: 12px; color: var(--destaque); }
 .numeros dd { margin: 2px 0 0; color: var(--suave); max-width: 15ch; line-height: 1.5; }
 
 .palco { position: relative; aspect-ratio: 1; width: 100%; max-width: 620px; justify-self: center; }
@@ -188,7 +188,7 @@
 
 .linha-tempo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--linha-forte); }
 .linha-tempo > div { display: grid; gap: 6px; padding: 22px 20px 0 0; position: relative; align-content: start; }
-.linha-tempo > div::before { content: '✦'; position: absolute; top: -12px; left: -2px; color: var(--destaque); font-size: 18px; background: var(--fundo); line-height: 1; padding: 2px; }
+.linha-tempo > div::before { content: '✦' / ''; position: absolute; top: -12px; left: -2px; color: var(--destaque); font-size: 18px; background: var(--fundo); line-height: 1; padding: 2px; }
 .quando { color: var(--destaque); font: 600 12px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 
 .perguntas { display: grid; gap: 10px; max-width: 780px; width: 100%; margin: 0 auto; }
@@ -341,6 +341,34 @@
 }
 .solta-arquivos.ativo .upload-icone { transform: scale(1.08); }
 .ano-barra > div { box-shadow: 0 0 18px -6px currentColor; }
+
+/* ---- Importar dados ---- */
+.jeitos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.jeito { display: grid; gap: 8px; align-content: start; text-align: left; cursor: pointer; color: var(--texto); font: inherit; padding: 18px; }
+.jeito:hover { border-color: var(--linha-forte); transform: translateY(-2px); }
+.jeito.ativo { border-color: var(--destaque); box-shadow: 0 0 0 3px var(--brilho-suave), 0 20px 40px -24px var(--brilho); }
+.jeito-icone { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: var(--destaque); background: var(--painel-2); border: 1px solid var(--linha-forte); }
+.jeito.ativo .jeito-icone { background: var(--tinta); color: var(--tinta-texto); border-color: transparent; }
+.jeito-selo { position: absolute; top: 14px; right: 14px; font-size: 10px; padding: 3px 8px; border-radius: 999px; background: var(--brilho-suave); color: var(--destaque); }
+.painel-jeito { display: grid; gap: 16px; animation: entra .35s ease both; }
+@keyframes entra { from { opacity: 0; transform: translateY(8px); } }
+.form-produto { display: grid; gap: 16px; }
+.grade-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.grade-form .campo input { width: 100%; }
+.tipo-item { display: inline-flex; padding: 4px; border-radius: 999px; border: 1px solid var(--linha); background: var(--painel-2); justify-self: start; }
+.tipo-item button { border: 0; background: none; cursor: pointer; padding: 8px 18px; border-radius: 999px; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+.tipo-item button.ativo { background: var(--tinta); color: var(--tinta-texto); }
+.opcionais summary, .ajuda-xml summary { cursor: pointer; color: var(--destaque); font-weight: 600; font-size: 14px; }
+.opcionais[open] summary { margin-bottom: 12px; }
+.ajuda-xml { border: 1px solid var(--linha); border-radius: 14px; padding: 12px 16px; background: var(--painel-2); }
+.ajuda-xml ul { margin: 10px 0 2px; padding-left: 18px; display: grid; gap: 6px; color: var(--suave); font-size: 14px; }
+.acoes-form { display: flex; gap: 12px; flex-wrap: wrap; }
+.lista-adicionados { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; border-top: 1px solid var(--linha); padding-top: 12px; }
+.lista-adicionados li { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; animation: entra .3s ease both; }
+.passos-curtos { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--suave); }
+.passos-curtos strong { color: var(--texto); }
+@media (max-width: 1100px) { .jeitos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grade-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .jeitos, .grade-form { grid-template-columns: minmax(0, 1fr); } }
 
 @media print {
   .topo, .lateral, .nao-imprimir, .botao-tema, .campo-fluxo { display: none !important; }

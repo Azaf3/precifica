@@ -13,7 +13,10 @@ Organizado como backlog: o MVP está pronto; daqui para frente, por ordem de val
 - [ ] Partilha do DAS por anexo e faixa de receita, em vez dos 15,5% fixos
 - [ ] Vincular compra e venda com IA quando houver mais de um produto com o mesmo NCM
 - [ ] Imposto Seletivo para bebidas açucaradas e fumo
-- [ ] Importar ZIP com centenas de XMLs (ler em Web Worker para não travar a tela)
+- [x] Importar ZIP de XMLs
+- [x] Entrada sem XML: digitar, planilha e foto/PDF lida por IA
+- [ ] Ler NFS-e em XML (padrão nacional) para prestadores de serviço
+- [ ] Ler ZIPs muito grandes em Web Worker para não travar a tela
 
 ## Sprint 4: vitrine
 - [x] Capturas de tela no README (`docs/capturas/`)

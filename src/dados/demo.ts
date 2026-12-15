@@ -102,6 +102,18 @@ export function repositorioDemo(): Repositorio {
       estado = { ...estado, chaves: [...new Set([...estado.chaves, ...notas.map((n) => n.chave)])] }
       salvar()
     },
+    async lerNotaPorImagem() {
+      await new Promise((r) => setTimeout(r, 1200))
+      // Na demonstração a IA não é chamada: devolve a leitura de um cupom de exemplo.
+      return {
+        itens: [
+          { descricao: 'PAO FRANCES KG', ncm: '19059090', quantidade: 2.5, valorUnitario: 18.9 },
+          { descricao: 'LEITE INTEGRAL 1L', ncm: '04012010', quantidade: 6, valorUnitario: 5.49 },
+          { descricao: 'CAFE TORRADO MOIDO 500G', ncm: '09012100', quantidade: 1, valorUnitario: 19.9 },
+        ],
+        problema: null,
+      }
+    },
     async classificarComIa(produtos) {
       await espera()
       return produtos.flatMap((p) => {

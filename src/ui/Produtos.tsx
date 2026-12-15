@@ -68,8 +68,8 @@ export function Produtos({ repo, produtos, salvar, aoImportar }: Props) {
       <>
         <h2>Produtos</h2>
         <div className="cartao" style={{ display: 'grid', gap: 12, justifyItems: 'start' }}>
-          <p>Ainda não há produtos. Eles aparecem aqui depois que você importa as notas de venda.</p>
-          <button className="botao principal" onClick={aoImportar}>Importar notas</button>
+          <p>Ainda não há produtos. Adicione digitando, por planilha, por foto da nota ou pelos XMLs.</p>
+          <button className="botao principal" onClick={aoImportar}>Adicionar produtos</button>
         </div>
       </>
     )

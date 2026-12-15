@@ -36,7 +36,7 @@ export function SimplesView({ empresa, produtos, irPara }: Props) {
         <div className="cartao" style={{ display: 'grid', gap: 12, justifyItems: 'start' }}>
           <p>Para comparar, é preciso ter produtos com preço, custo de compra e volume vendido.</p>
           <button className="botao principal" onClick={() => irPara(produtos.length ? 'produtos' : 'notas')}>
-            {produtos.length ? 'Completar os produtos' : 'Importar notas'}
+            {produtos.length ? 'Completar os produtos' : 'Adicionar produtos'}
           </button>
         </div>
       </>

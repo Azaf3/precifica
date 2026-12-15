@@ -1,5 +1,6 @@
 import type { EmpresaRegistro, ProdutoRegistro } from '../core/carteira'
 import type { Regime, Tratamento } from '../core/tipos'
+import type { ItemLido } from '../fluxo/foto'
 import type { NotaResumo } from '../fluxo/importar'
 
 /**
@@ -17,6 +18,8 @@ export interface Repositorio {
   chavesImportadas(empresaId: string): Promise<Set<string>>
   registrarNotas(empresaId: string, notas: NotaResumo[]): Promise<void>
   classificarComIa(produtos: Pick<ProdutoRegistro, 'id' | 'ncm' | 'descricao'>[]): Promise<SugestaoIa[]>
+  /** Lê os itens de uma foto ou PDF de nota com IA. O arquivo não é guardado. */
+  lerNotaPorImagem(arquivo: File): Promise<{ itens: ItemLido[]; problema: string | null }>
 }
 
 export interface SugestaoIa {

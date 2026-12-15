@@ -125,7 +125,8 @@ export function Relatorio({ empresa, produtos }: { empresa: EmpresaRegistro; pro
             <li>O lucro por unidade de hoje é mantido em todos os anos.</li>
             <li>Fornecedores retiram PIS/Cofins do preço quando esses tributos deixam de existir (repasse neutro).</li>
             <li>CBS e IBS calculados por fora, sobre o valor sem ICMS/ISS.</li>
-            <li>Preços, custos e volumes vêm da média das notas importadas.</li>
+            <li>Preços, custos e volumes vêm da média das notas importadas ou do que foi informado à mão.</li>
+            <li>Produtos sem nota fiscal usam impostos típicos de hoje: ICMS de 18% (produto) ou ISS de 5% (serviço), além do PIS/Cofins do regime.</li>
             {simples && <li>No Simples, a parte de PIS/Cofins dentro do DAS foi estimada em {pct(PARCELA_PIS_COFINS_PADRAO)}, como nos Anexos I e III.</li>}
           </ul>
         </section>

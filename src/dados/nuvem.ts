@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { EmpresaRegistro, ProdutoRegistro } from '../core/carteira'
+import type { ItemLido } from '../fluxo/foto'
 import type { NotaResumo } from '../fluxo/importar'
 import {
   ErroDados,
@@ -30,6 +31,21 @@ export const supabase: SupabaseClient | null =
         auth: { storageKey: 'precifica-auth', persistSession: true },
       })
     : null
+
+/** Lê um arquivo como base64 puro (sem o prefixo data:). */
+function paraBase64(arquivo: File): Promise<string> {
+  return new Promise((ok, erro) => {
+    const leitor = new FileReader()
+    leitor.onload = () => ok(String(leitor.result).split(',')[1] ?? '')
+    leitor.onerror = () => erro(new ErroDados('Não foi possível abrir o arquivo'))
+    leitor.readAsDataURL(arquivo)
+  })
+}
+
+async function mensagemDaFuncao(error: unknown, padrao: string): Promise<string> {
+  const corpo = await (error as { context?: Response }).context?.json?.().catch(() => null)
+  return corpo?.erro ?? padrao
+}
 
 function falhou(acao: string, erro: { message?: string } | null): never {
   console.error(acao, erro)
@@ -105,12 +121,16 @@ export function repositorioNuvem(sb: SupabaseClient): Repositorio {
       const { data, error } = await sb.functions.invoke('precifica-classificar', {
         body: { produtos: produtos.map((p) => ({ id: p.id, ncm: p.ncm, descricao: p.descricao })) },
       })
-      if (error) {
-        // A função devolve { erro } com mensagem pronta; tenta ler antes de cair no genérico.
-        const corpo = await (error as { context?: Response }).context?.json?.().catch(() => null)
-        throw new ErroDados(corpo?.erro ?? 'A classificação por IA não respondeu. Tente de novo.')
-      }
+      if (error) throw new ErroDados(await mensagemDaFuncao(error, 'A classificação por IA não respondeu. Tente de novo.'))
       return (data as { sugestoes: SugestaoIa[] }).sugestoes
+    },
+
+    async lerNotaPorImagem(arquivo) {
+      const { data, error } = await sb.functions.invoke('precifica-ler-nota', {
+        body: { arquivo: await paraBase64(arquivo), tipo: arquivo.type },
+      })
+      if (error) throw new ErroDados(await mensagemDaFuncao(error, 'A IA não conseguiu ler este arquivo. Tente de novo.'))
+      return data as { itens: ItemLido[]; problema: string | null }
     },
   }
 }

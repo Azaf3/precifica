@@ -4,7 +4,12 @@
 
 ```mermaid
 flowchart LR
-  XML[XMLs das notas] -->|lidos no navegador| Leitor[xml/lerNfe]
+  XML[XMLs ou ZIP] -->|lidos no navegador| Leitor[xml/lerNfe]
+  Manual[Digitação ou planilha] --> FluxoManual[fluxo/manual]
+  Foto[Foto ou PDF] --> EF2[Edge Function precifica-ler-nota]
+  EF2 --> FluxoFoto[fluxo/foto]
+  FluxoManual --> Repo
+  FluxoFoto --> Repo
   Leitor --> Agrupar[xml/agrupar]
   Agrupar --> Importar[fluxo/importar]
   Regras[classificacao/regrasNcm] --> Importar
@@ -24,7 +29,7 @@ flowchart LR
 | `src/core/` | Motor de cálculo, tabela de alíquotas, formatação, CNPJ. Funções puras | nada |
 | `src/xml/` | Leitura do XML da NF-e e agrupamento por produto | `core` |
 | `src/classificacao/` | Regras por NCM (primeira camada antes da IA) | `core` |
-| `src/fluxo/` | Importação: arquivos → produtos, mesclando com o que já existe | `core`, `xml`, `classificacao` |
+| `src/fluxo/` | Importação: XML (`importar`), digitação e planilha (`manual`), foto/PDF lida pela IA (`foto`) | `core`, `xml`, `classificacao` |
 | `src/dados/` | Interface `Repositorio` e as duas implementações (demo e Supabase) | `core`, `fluxo` |
 | `src/ui/` | Telas em React | tudo acima |
 | `supabase/migrations/` | Estrutura do banco e políticas de segurança, em ordem | |
@@ -36,6 +41,13 @@ A regra é que dependências só apontam "para dentro": `core` não conhece tela
 sem navegador e poderia virar uma API ou um app mobile sem mudar uma linha.
 
 ## Decisões
+
+**Quatro jeitos de informar os produtos.** Testando com pessoas leigas, "suba os XMLs" travou o uso logo no primeiro
+passo. Agora a pessoa escolhe: digitar, planilha, foto da nota ou XML. Sem nota fiscal, os impostos de hoje usam
+valores típicos do regime (ICMS 18% para produto, ISS 5% para serviço), mostrados na tela e no relatório.
+
+**Bibliotecas e telas carregadas sob demanda.** A página inicial baixa só o necessário (cerca de 250 KB); o painel,
+o login, o cliente do Supabase, os dados da demonstração e os leitores de ZIP e Excel são baixados quando usados.
 
 **XML lido no navegador.** Nota fiscal tem dado sensível (clientes, valores). Ler no navegador significa que o
 arquivo nunca vai para servidor; só o resumo dos produtos vai para o banco. Também é argumento de venda.

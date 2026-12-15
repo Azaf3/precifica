@@ -96,7 +96,7 @@ button, input, select { font: inherit; color: inherit; }
   font: 500 11.5px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--suave);
   border: 1px solid var(--linha-forte); background: var(--brilho-suave);
 }
-.etiqueta::before { content: '✦'; color: var(--destaque); font-size: 11px; }
+.etiqueta::before { content: '✦' / ''; color: var(--destaque); font-size: 11px; }
 
 .botao {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -112,7 +112,7 @@ button, input, select { font: inherit; color: inherit; }
   background: var(--tinta); color: var(--tinta-texto); border-color: transparent;
   box-shadow: 0 10px 28px -10px var(--brilho);
 }
-.botao.principal::before { content: '✦'; font-size: 13px; color: var(--destaque-2); }
+.botao.principal::before { content: '✦' / ''; font-size: 13px; color: var(--destaque-2); }
 .botao.principal:hover { box-shadow: 0 14px 34px -8px var(--brilho); transform: translateY(-1px); }
 .botao.fantasma { background: transparent; }
 

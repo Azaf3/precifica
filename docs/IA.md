@@ -8,6 +8,18 @@
 4. A função chama o modelo, **valida** a resposta e devolve tratamento, confiança e justificativa.
 5. A pessoa revisa e marca como revisado. Mudança manual vira origem "você" com confiança 100%.
 
+## Leitura de foto ou PDF da nota: `precifica-ler-nota`
+
+Arquivo: `supabase/functions/precifica-ler-nota/index.ts`. Exige login.
+
+- Aceita JPG, PNG, WEBP ou PDF de até 5 MB (cupom, DANFE, NFS-e ou recibo).
+- Devolve os itens lidos (descrição, NCM se aparecer, quantidade e valor unitário); a resposta é validada e itens sem
+  nome, quantidade ou valor são descartados.
+- O arquivo é enviado ao Gemini só para a leitura e **não é guardado**; a tela avisa isso antes do envio.
+- Cada documento conta 5 no limite diário de 300 da IA (compartilhado com a classificação).
+- Nota de venda vira produtos para revisar; nota de compra preenche o custo dos produtos que já existem, achando pelo
+  NCM ou pelo nome (`src/fluxo/foto.ts`).
+
 ## Edge Function `precifica-classificar`
 
 Arquivo: `supabase/functions/precifica-classificar/index.ts`. Exige login (JWT).

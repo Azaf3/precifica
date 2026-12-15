@@ -80,7 +80,8 @@ Na carteira (`resumirSimples`), cada produto entra pesando pelo volume vendido.
 1. Lucro por unidade constante em todos os anos.
 2. Repasse neutro do fornecedor (tira os tributos extintos do preço).
 3. CBS/IBS calculados sobre o valor sem ICMS/ISS.
-4. Preço, custo e volume = média das notas importadas.
+4. Preço, custo e volume = média das notas importadas ou o que foi informado à mão.
+4b. Sem nota fiscal: ICMS de 18% (produto) ou ISS de 5% (serviço) e PIS/Cofins do regime; fornecedor no Lucro Presumido.
 5. No Simples, parcela de PIS/Cofins no DAS fixa em 15,5%.
 
 ## Limitações conhecidas

@@ -10,6 +10,23 @@ import { Aviso } from './comum'
  */
 
 const LIMITE_BYTES = 2 * 1024 * 1024
+
+/** Troca cada .zip pelos .xml que ele contém. A biblioteca de ZIP só é baixada se precisar. */
+async function expandirZips(arquivos: File[]): Promise<File[]> {
+  const saida: File[] = []
+  for (const f of arquivos) {
+    const nome = f.name.toLowerCase()
+    if (nome.endsWith('.xml')) saida.push(f)
+    else if (nome.endsWith('.zip')) {
+      const { unzipSync } = await import('fflate')
+      const conteudo = unzipSync(new Uint8Array(await f.arrayBuffer()), { filter: (a) => a.name.toLowerCase().endsWith('.xml') })
+      for (const [caminho, bytes] of Object.entries(conteudo)) {
+        saida.push(new File([bytes as BlobPart], caminho.split('/').pop() ?? caminho, { type: 'text/xml' }))
+      }
+    }
+  }
+  return saida
+}
 const LIMITE_ARQUIVOS = 500
 
 interface Props {
@@ -28,6 +45,7 @@ interface Relato {
 }
 
 export function Notas({ repo, empresa, produtos, aoImportar, aoVerProdutos }: Props) {
+  const [ajuda, setAjuda] = useState(false)
   const entrada = useRef<HTMLInputElement>(null)
   const [arrastando, setArrastando] = useState(false)
   const [processando, setProcessando] = useState(false)
@@ -35,11 +53,11 @@ export function Notas({ repo, empresa, produtos, aoImportar, aoVerProdutos }: Pr
   const [erro, setErro] = useState('')
 
   async function processar(lista: FileList | File[]) {
-    const arquivos = [...lista].filter((f) => f.name.toLowerCase().endsWith('.xml'))
+    const arquivos = await expandirZips([...lista])
     setErro('')
     setRelato(null)
     if (arquivos.length === 0) {
-      setErro('Nenhum arquivo .xml encontrado. Selecione os XMLs das notas (não o PDF/DANFE).')
+      setErro('Nenhum XML encontrado. Selecione os arquivos .xml ou um .zip com eles. Se você só tem o PDF ou a foto da nota, use a opção "Foto ou PDF da nota".')
       return
     }
     if (arquivos.length > LIMITE_ARQUIVOS) {
@@ -77,13 +95,14 @@ export function Notas({ repo, empresa, produtos, aoImportar, aoVerProdutos }: Pr
 
   return (
     <>
-      <div className="cabecalho">
-        <div>
-          <span className="sobre mono">✦ Importação</span>
-          <h2>Notas fiscais</h2>
-          <p className="suave">Suba os XMLs de compra e de venda de um período típico, de preferência o último mês inteiro.</p>
-        </div>
-      </div>
+      <details className="ajuda-xml" open={ajuda} onToggle={(e) => setAjuda((e.target as HTMLDetailsElement).open)}>
+        <summary>Onde encontro os XMLs?</summary>
+        <ul>
+          <li><strong>No sistema que emite as suas notas:</strong> procure por "Exportar XML" ou "Download de XML" e escolha o mês.</li>
+          <li><strong>Com o seu contador:</strong> peça "os XMLs das notas de compra e venda do último mês". Ele costuma mandar num arquivo .zip, que pode ser enviado direto aqui.</li>
+          <li><strong>No portal da nota fiscal do seu estado:</strong> as notas de compra ficam disponíveis com o CNPJ da empresa.</li>
+        </ul>
+      </details>
 
       <div
         className={`solta-arquivos ${arrastando ? 'ativo' : ''}`}
@@ -99,9 +118,9 @@ export function Notas({ repo, empresa, produtos, aoImportar, aoVerProdutos }: Pr
         <span className="upload-icone" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </span>
-        <strong style={{ fontSize: 18 }}>{processando ? 'Lendo as notas...' : 'Arraste os XMLs aqui ou clique para escolher'}</strong>
+        <strong style={{ fontSize: 18 }}>{processando ? 'Lendo as notas...' : 'Arraste os XMLs ou o .zip aqui, ou clique para escolher'}</strong>
         <span className="suave pequeno">NF-e e NFC-e. Os arquivos são lidos neste navegador e não são enviados para nenhum servidor.</span>
-        <input ref={entrada} type="file" accept=".xml,text/xml,application/xml" multiple hidden onChange={(e) => e.target.files && processar(e.target.files)} />
+        <input ref={entrada} type="file" accept=".xml,.zip,text/xml,application/xml,application/zip" multiple hidden onChange={(e) => e.target.files && processar(e.target.files)} />
       </div>
 
       {erro && <Aviso tipo="erro">{erro}</Aviso>}

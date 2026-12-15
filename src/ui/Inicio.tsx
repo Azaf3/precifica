@@ -48,14 +48,14 @@ const CBS_REF = pct(CBS_REFERENCIA_2027)
 const ULTIMO_ANO = PARAMETROS[PARAMETROS.length - 1].ano
 
 const RECURSOS = [
-  { id: 'xml', titulo: 'A nota é lida no seu navegador', texto: 'Suba os XMLs de compra e venda. O arquivo não sai do computador: só um resumo das notas e dos produtos vai para a nuvem.' },
+  { id: 'xml', titulo: 'Do jeito que você tiver', texto: 'Digite os produtos, envie uma planilha, tire foto da nota ou suba os XMLs. Os XMLs são lidos no seu navegador e não saem do computador.' },
   { id: 'ia', titulo: 'IA que explica o porquê', texto: 'Regras por NCM e IA sugerem se cada item paga a alíquota cheia, tem redução ou é zero, sempre com justificativa para você conferir.' },
   { id: 'anos', titulo: 'O preço certo, ano a ano', texto: 'De 2026 a 2033, quanto cobrar para manter o mesmo lucro de hoje. Valores oficiais e projeções separados na tela.' },
   { id: 'simples', titulo: 'Simples: puro ou híbrido', texto: 'Compara os dois modelos com a sua carteira real de clientes e mostra qual deixa você mais competitivo.' },
 ]
 
 const PASSOS = [
-  ['Suba as notas', 'XMLs de um mês típico, de compra e de venda. NF-e e NFC-e.'],
+  ['Adicione seus produtos', 'Digitando, por planilha, por foto da nota ou pelos XMLs. Pode misturar.'],
   ['Revise a classificação', 'Confirme o que a IA e as regras sugeriram e complete o que faltar.'],
   ['Leve a decisão pronta', 'Preço de cada ano, comparação do Simples e relatório para o contador.'],
 ]
@@ -68,7 +68,8 @@ const DATAS = [
 ]
 
 const PERGUNTAS = [
-  ['Preciso entender de imposto para usar?', 'Não. Você sobe as notas e o sistema faz a conta. Cada resultado vem explicado em linguagem simples, e o relatório traz as premissas para o contador conferir.'],
+  ['Não sei o que é XML. Consigo usar?', 'Consegue. Você pode digitar os produtos (nome, preço, custo e quanto vende por mês), enviar uma planilha do Excel ou tirar uma foto da nota. O XML é só o jeito mais completo, para quem tem.'],
+  ['Preciso entender de imposto para usar?', 'Não. Você informa os produtos e o sistema faz a conta. Cada resultado vem explicado em linguagem simples, e o relatório traz as premissas para o contador conferir.'],
   ['Minhas notas ficam guardadas em algum servidor?', 'Não. O XML é lido no seu navegador e não é enviado. Ficam salvos só um resumo dos produtos (descrição, NCM, preço médio, custo e volume) e de cada nota (número, data e valor total, para não contar a mesma nota duas vezes), visíveis apenas para a sua equipe.'],
   ['Os números de 2028 em diante são oficiais?', 'Ainda não. 2027 usa a alíquota oficial; os anos seguintes são projeções, marcadas na tela, e mudam quando o Senado fixar cada valor.'],
   ['A IA pode errar a classificação?', 'Pode, por isso toda sugestão da IA fica marcada para revisão até alguém confirmar. Ela sempre mostra a justificativa da escolha.'],
@@ -180,8 +181,8 @@ export function Inicio({ aoDemo, aoEntrar, logado, semNuvem }: Props) {
             <span aria-hidden="true">pra 2<i className="estrela">✦</i>27</span>
           </h1>
           <p className="lead">
-            A Reforma Tributária muda o imposto de lugar no seu preço. Suba as notas fiscais e veja, produto por produto,
-            quanto cobrar até 2033 para continuar ganhando o mesmo.
+            A Reforma Tributária muda o imposto de lugar no seu preço. Digite seus produtos, envie uma planilha ou uma foto da nota
+            e veja quanto cobrar até 2033 para continuar ganhando o mesmo.
           </p>
           <div className="acoes">
             <button className="botao principal" onClick={aoDemo}>Ver demonstração</button>
@@ -311,7 +312,7 @@ export function Inicio({ aoDemo, aoEntrar, logado, semNuvem }: Props) {
           <div className="pontos" aria-hidden="true" />
           <span className="chamada-icone"><Icone tipo="anos" /></span>
           <h2>Descubra seu preço de 2027 hoje</h2>
-          <p className="suave">A demonstração usa notas de uma mercearia fictícia e não precisa de cadastro.</p>
+          <p className="suave">A demonstração usa os dados de uma mercearia fictícia e não precisa de cadastro.</p>
           <button className="botao principal" onClick={aoDemo}>Abrir a demonstração</button>
         </div>
       </section>
@@ -319,7 +320,7 @@ export function Inicio({ aoDemo, aoEntrar, logado, semNuvem }: Props) {
       <footer className="rodape">
         <div>
           <Logo claro />
-          <p>Preços prontos para a Reforma Tributária, a partir das suas notas fiscais.</p>
+          <p>Preços prontos para a Reforma Tributária, a partir dos seus produtos.</p>
         </div>
         <nav aria-label="Rodapé">
           <a href="#recursos">Recursos</a>

@@ -21,7 +21,7 @@ a se preparar. Quem é do Simples ainda tem uma decisão com prazo: a próxima j
 
 ## O que faz
 
-- **Lê NF-e e NFC-e em XML no navegador**: os arquivos não saem do computador.
+- **Quatro jeitos de informar os produtos**: digitar, planilha (Excel/CSV com modelo), foto ou PDF da nota lida por IA, ou XML/ZIP de NF-e e NFC-e lido no navegador.
 - **Classifica cada produto** na Reforma (padrão, redução de 60%, de 30% ou alíquota zero), com regras por NCM e IA.
 - **Calcula o preço de cada ano** que mantém o lucro, com alíquotas oficiais e projeções separadas visualmente.
 - **Compara Simples puro x híbrido** pela carteira real de produtos e clientes.
