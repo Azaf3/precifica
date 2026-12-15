@@ -4,14 +4,14 @@ import { useEffect } from 'react'
  * Efeitos visuais leves, ligados uma vez por tela:
  * - .revela: aparece com fade quando entra na tela
  * - .luz: a borda do cartão brilha onde o mouse está
- * Tudo desligado para quem pede menos movimento no sistema.
+ * Para quem pede menos movimento, o brilho do mouse fica desligado (a entrada continua, sem deslocamento).
  */
 export function useEfeitos(dependencia?: unknown) {
   useEffect(() => {
     const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches
     const blocos = document.querySelectorAll<HTMLElement>('.revela:not(.visivel)')
     let observador: IntersectionObserver | null = null
-    if (reduzir || !('IntersectionObserver' in window)) {
+    if (!('IntersectionObserver' in window)) {
       blocos.forEach((b) => b.classList.add('visivel'))
     } else {
       observador = new IntersectionObserver(

@@ -172,8 +172,13 @@ td.dir, th.dir { text-align: right; }
 .revela { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; transition-delay: var(--atraso, 0ms); }
 .revela.visivel { opacity: 1; transform: none; }
 
+/*
+ * Quem pede menos movimento no sistema continua vendo as animações pequenas e curtas
+ * (chave, barras, destaques, entrada das seções). Ficam paradas só as grandes e
+ * contínuas, que são as que incomodam quem é sensível a movimento.
+ */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .revela { opacity: 1; transform: none; }
   html { scroll-behavior: auto; }
+  .esfera span, .orbita ellipse, .vidro, .faisca, .estrela, .scanner { animation: none !important; }
+  .revela { transform: none; }
 }

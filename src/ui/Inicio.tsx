@@ -137,7 +137,6 @@ export function Inicio({ aoDemo, aoEntrar, logado, semNuvem }: Props) {
   const [ativo, setAtivo] = useState(0)
 
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const t = setInterval(() => setAtivo((a) => (a + 1) % EXEMPLOS.length), 3200)
     return () => clearInterval(t)
   }, [])
