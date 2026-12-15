@@ -20,9 +20,11 @@ interface Props {
   repo: Repositorio
   rotuloUsuario: string
   aoSair: () => void
+  /** Volta para a página inicial sem sair da conta. */
+  aoInicio: () => void
 }
 
-export function Empresas({ repo, rotuloUsuario, aoSair }: Props) {
+export function Empresas({ repo, rotuloUsuario, aoSair, aoInicio }: Props) {
   const [lista, setLista] = useState<EmpresaRegistro[] | null>(null)
   const [atual, setAtual] = useState<EmpresaRegistro | null>(null)
   const [erro, setErro] = useState('')
@@ -39,11 +41,16 @@ export function Empresas({ repo, rotuloUsuario, aoSair }: Props) {
 
   const topo = (
     <header className="topo">
-      <Logo />
+      <div className="topo-esquerda">
+        <Logo aoClicar={aoInicio} />
+        <button className="botao-voltar mono" onClick={aoInicio}>
+          <span aria-hidden="true">←</span> Página inicial
+        </button>
+      </div>
       <div className="usuario">
         <span className="pequeno suave">{rotuloUsuario}</span>
         <BotaoTema />
-        <button className="botao fantasma" onClick={aoSair}>{repo.modo === 'demo' ? 'Sair da demonstração' : 'Sair'}</button>
+        {repo.modo === 'nuvem' && <button className="botao fantasma" onClick={aoSair}>Sair</button>}
       </div>
     </header>
   )

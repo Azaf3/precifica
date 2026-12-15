@@ -63,7 +63,7 @@ export default function App() {
   if (recuperando && supabase) return <NovaSenha sb={supabase} aoConcluir={() => { setRecuperando(false); ir('app') }} />
 
   if (tela === 'demo' && demo) {
-    return <Empresas repo={demo} rotuloUsuario="Demonstração" aoSair={() => ir('inicio')} />
+    return <Empresas repo={demo} rotuloUsuario="Demonstração" aoSair={() => ir('inicio')} aoInicio={() => ir('inicio')} />
   }
 
   if (tela === 'app' || tela === 'entrar') {
@@ -73,6 +73,7 @@ export default function App() {
       <Empresas
         repo={nuvem}
         rotuloUsuario={sessao.user.email ?? 'Conta'}
+        aoInicio={() => ir('inicio')}
         aoSair={async () => {
           await supabase!.auth.signOut()
           ir('inicio')

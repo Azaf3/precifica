@@ -299,6 +299,17 @@
 .ano-barra .meio { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--apagado); }
 .estimado { background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(255,255,255,.35) 6px 10px); }
 
+/* ---- Topo do sistema: voltar ao início ---- */
+.topo-esquerda { display: flex; align-items: center; gap: 18px; }
+.botao-voltar {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--linha); background: var(--painel-2); color: var(--suave); font-size: 11.5px; transition: color .2s, border-color .2s;
+}
+.botao-voltar:hover { color: var(--destaque); border-color: var(--linha-forte); }
+.botao-voltar span { font-size: 14px; transition: transform .2s; }
+.botao-voltar:hover span { transform: translateX(-3px); }
+@media (max-width: 520px) { .botao-voltar { padding: 0 10px; } .botao-voltar { font-size: 0; gap: 0; } .botao-voltar span { font-size: 16px; } }
+
 /* ---- Painel: detalhes visuais ---- */
 .app { position: relative; isolation: isolate; }
 .app > :not(.campo-fluxo) { position: relative; z-index: 1; }
