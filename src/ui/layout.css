@@ -30,7 +30,7 @@
 .botao-link:hover { border-color: var(--destaque); color: var(--destaque); }
 
 /* ---- Marca ---- */
-.logo { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--texto); background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+.logo { white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--texto); background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
 .logo .simbolo { flex: none; filter: drop-shadow(0 4px 10px var(--brilho)); transition: transform .4s cubic-bezier(.2,.8,.2,1); }
 .logo:hover .simbolo { transform: rotate(-12deg) scale(1.05); }
 .palavra { font: 800 22px/1 var(--fonte); letter-spacing: -0.055em; text-transform: lowercase; }
@@ -237,6 +237,10 @@
 }
 @media (max-width: 520px) {
   .nav-acoes .botao.fantasma { display: none; }
+  .nav-acoes .botao { padding: 0 14px; letter-spacing: .03em; white-space: nowrap; }
+  .numeros { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; }
+  .numeros > div { padding: 2px 12px; }
+  .numeros dt { font-size: 20px; white-space: nowrap; }
   .nav-flutuante { padding-left: 16px; }
   .chip-exemplo { left: 0; width: 76%; }
   .chip-a { right: -2%; }
