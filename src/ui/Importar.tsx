@@ -408,7 +408,7 @@ function Foto({ repo, empresa, produtos, salvar, aoVerProdutos }: Props) {
         <span className="suave pequeno">Cupom, DANFE, nota de serviço ou recibo. Até 5 MB.</span>
         <input ref={entrada} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" capture="environment" hidden onChange={(e) => e.target.files?.[0] && ler(e.target.files[0])} />
       </div>
-      <p className="pequeno suave">A imagem é enviada para a IA (Google Gemini) apenas para a leitura e não fica guardada.</p>
+      <p className="pequeno suave">A imagem é enviada para a IA (Google Gemini ou, se ele estiver fora do ar, Groq) apenas para a leitura e não fica guardada.</p>
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
       {aviso && <Aviso>{aviso}</Aviso>}
       {lidos && (
