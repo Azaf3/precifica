@@ -3,7 +3,8 @@
 // os itens lidos pela IA: descrição, NCM (se aparecer), quantidade e valor unitário.
 // O arquivo é usado só para a leitura e não é guardado em lugar nenhum.
 //
-// Segredos: os mesmos da precifica-classificar (GEMINI_API_KEY, IA_MODELO opcional).
+// Segredos: GEMINI_API_KEY (principal), GROQ_API_KEY (reserva, só para imagens; PDF fica só no Gemini),
+// IA_MODELO e GROQ_MODELO opcionais.
 // Detalhes: docs/IA.md
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
@@ -12,6 +13,8 @@ const MAX_POR_DIA = 300 // conta junto com a classificação: cada documento val
 const PESO_DOCUMENTO = 5
 const TIPOS = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
 const MODELOS_GEMINI = ['gemini-3.5-flash-lite', 'gemini-3.8-flash']
+// Reserva de outra empresa, usada quando o Google está fora. Conferido em 16/12/2026 (console.groq.com/docs/vision).
+const MODELO_GROQ = Deno.env.get('GROQ_MODELO') ?? 'qwen/qwen3.8-27b'
 
 const cors = {
   'Access-Control-Allow-Origin': Deno.env.get('ORIGEM_PERMITIDA') ?? '*',
@@ -101,6 +104,52 @@ async function lerComGemini(chave: string, base64: string, tipo: string): Promis
   }, 'ler-nota')
 }
 
+/** Reserva: Groq (API compatível com OpenAI). Só imagens; PDF não é aceito lá. */
+async function lerComGroq(chave: string, base64: string, tipo: string): Promise<string> {
+  for (let tentativa = 1; tentativa <= 2; tentativa++) {
+    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${chave}` },
+      body: JSON.stringify({
+        model: MODELO_GROQ,
+        temperature: 0,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: INSTRUCOES },
+          { role: 'user', content: [
+            { type: 'text', text: 'Leia os itens deste documento.' },
+            { type: 'image_url', image_url: { url: `data:${tipo};base64,${base64}` } },
+          ] },
+        ],
+      }),
+      signal: AbortSignal.timeout(30_000),
+    })
+    if (r.ok) {
+      const dados = await r.json()
+      return dados?.choices?.[0]?.message?.content ?? ''
+    }
+    const corpo = (await r.text()).slice(0, 200)
+    console.warn(`ler-nota: Groq ${MODELO_GROQ} respondeu ${r.status} (tentativa ${tentativa}): ${corpo}`)
+    if (!PASSAGEIRO.includes(r.status) || tentativa === 2) throw new Error(`Groq respondeu ${r.status}: ${corpo}`)
+    await espera(1500)
+  }
+  throw new Error('Groq não respondeu')
+}
+
+/** Tenta o Gemini e, se o Google estiver fora, a Groq (quando houver chave e o arquivo for imagem). */
+async function lerDocumento(gemini: string | undefined, groq: string | undefined, base64: string, tipo: string): Promise<string> {
+  if (gemini) {
+    try {
+      return await lerComGemini(gemini, base64, tipo)
+    } catch (e) {
+      if (!groq || tipo === 'application/pdf') throw e
+      console.warn('ler-nota: Gemini indisponível, usando a Groq')
+    }
+  }
+  if (groq && tipo !== 'application/pdf') return await lerComGroq(groq, base64, tipo)
+  throw new Error('Nenhum modelo Gemini respondeu e não há reserva para este tipo de arquivo')
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return resposta(405, { erro: 'Use POST' })
@@ -121,8 +170,9 @@ Deno.serve(async (req) => {
   if (!TIPOS.includes(tipo)) return resposta(400, { erro: 'Envie uma foto (JPG, PNG ou WEBP) ou um PDF' })
   if (!base64 || base64.length * 0.75 > MAX_BYTES) return resposta(400, { erro: 'O arquivo precisa ter até 5 MB' })
 
-  const chave = Deno.env.get('GEMINI_API_KEY')
-  if (!chave) return resposta(503, { erro: 'Leitura por IA ainda não configurada' })
+  const gemini = Deno.env.get('GEMINI_API_KEY')
+  const groq = Deno.env.get('GROQ_API_KEY')
+  if (!gemini && !groq) return resposta(503, { erro: 'Leitura por IA ainda não configurada' })
 
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
   const desde = new Date(Date.now() - 86_400_000).toISOString()
@@ -131,13 +181,17 @@ Deno.serve(async (req) => {
   if (usados + PESO_DOCUMENTO > MAX_POR_DIA) return resposta(429, { erro: 'Limite diário de uso da IA atingido. Tente amanhã ou digite os produtos.' })
 
   try {
-    const lido = interpretar(await lerComGemini(chave, base64, tipo))
+    const lido = interpretar(await lerDocumento(gemini, groq, base64, tipo))
     await admin.from('precifica_uso_ia').insert({ user_id: quem.user.id, itens: PESO_DOCUMENTO })
     return resposta(200, lido)
   } catch (e) {
     console.error('ler-nota:', e)
-    if (String(e).includes('Nenhum modelo Gemini respondeu')) {
-      return resposta(503, { erro: 'A IA do Google está sobrecarregada agora. Tente de novo em um minuto ou digite os produtos.' })
+    const texto = String(e)
+    if (texto.includes('Nenhum modelo Gemini respondeu') || texto.includes('Groq respondeu')) {
+      const pdf = tipo === 'application/pdf'
+      return resposta(503, { erro: pdf
+        ? 'A IA está sobrecarregada agora e PDF só é lido por ela. Tente de novo em um minuto, envie uma foto da nota ou digite os produtos.'
+        : 'A IA está sobrecarregada agora. Tente de novo em um minuto ou digite os produtos.' })
     }
     return resposta(502, { erro: 'A IA não conseguiu ler este arquivo agora. Tente uma foto mais nítida ou de novo em instantes.' })
   }

@@ -8,6 +8,21 @@
 4. A função chama o modelo, **valida** a resposta e devolve tratamento, confiança e justificativa.
 5. A pessoa revisa e marca como revisado. Mudança manual vira origem "você" com confiança 100%.
 
+## IA de reserva: Groq
+
+O Gemini às vezes recusa pedidos por excesso de demanda (erro 503), em todos os modelos ao mesmo tempo.
+Para não depender de uma empresa só, as duas funções usam a **Groq** como reserva quando o segredo
+`GROQ_API_KEY` existe:
+
+| Situação | O que acontece |
+|---|---|
+| Gemini responde | Usa o Gemini |
+| Gemini recusa (429/500/503/504) nos dois modelos | Passa para a Groq (`qwen/qwen3.8-27b`, ou o que estiver em `GROQ_MODELO`) |
+| Arquivo é PDF e o Gemini recusa | Erro com mensagem própria: a Groq só aceita imagens |
+
+Para configurar: crie uma chave grátis em console.groq.com > API Keys e salve em
+Supabase > Edge Functions > Secrets com o nome `GROQ_API_KEY`. Nunca coloque a chave no código.
+
 ## Leitura de foto ou PDF da nota: `precifica-ler-nota`
 
 Arquivo: `supabase/functions/precifica-ler-nota/index.ts`. Exige login.

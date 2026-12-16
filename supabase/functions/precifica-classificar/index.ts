@@ -4,6 +4,7 @@
 //
 // Segredos (Supabase > Edge Functions > Secrets):
 //   GEMINI_API_KEY    chave do Google AI Studio (provedor padrão, tem cota grátis)
+//   GROQ_API_KEY      reserva: usada quando o Gemini está fora (modelo em GROQ_MODELO)
 //   ANTHROPIC_API_KEY alternativa: se existir, usa Claude no lugar do Gemini
 //   IA_MODELO         opcional: modelo preferido (se sair do ar, usa a lista MODELOS_GEMINI)
 //   ORIGEM_PERMITIDA  opcional: domínio do site para o CORS (padrão: *)
@@ -97,6 +98,34 @@ async function chamarGemini(chave: string, produtos: Entrada[]): Promise<string>
   }, 'classificar')
 }
 
+const MODELO_GROQ = Deno.env.get('GROQ_MODELO') ?? 'qwen/qwen3.8-27b'
+
+/** Reserva: Groq. O modo JSON exige um objeto, então pede {"sugestoes":[...]}; interpretar() acha a lista dentro. */
+async function chamarGroq(chave: string, produtos: Entrada[]): Promise<string> {
+  for (let tentativa = 1; tentativa <= 2; tentativa++) {
+    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${chave}` },
+      body: JSON.stringify({
+        model: MODELO_GROQ,
+        temperature: 0,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: INSTRUCOES + '\nEmbrulhe o array assim: {"sugestoes": [...]}.' },
+          { role: 'user', content: JSON.stringify(produtos) },
+        ],
+      }),
+      signal: AbortSignal.timeout(30_000),
+    })
+    if (r.ok) return (await r.json())?.choices?.[0]?.message?.content ?? ''
+    const corpo = (await r.text()).slice(0, 200)
+    console.warn(`classificar: Groq ${MODELO_GROQ} respondeu ${r.status} (tentativa ${tentativa}): ${corpo}`)
+    if (!PASSAGEIRO.includes(r.status) || tentativa === 2) throw new Error(`Groq respondeu ${r.status}`)
+    await espera(1500)
+  }
+  throw new Error('Groq não respondeu')
+}
+
 async function chamarClaude(chave: string, produtos: Entrada[]): Promise<string> {
   const modelo = Deno.env.get('IA_MODELO') ?? 'claude-haiku-5-5'
   const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -158,8 +187,9 @@ Deno.serve(async (req) => {
   if (produtos.length > MAX_POR_CHAMADA) return resposta(400, { erro: `Envie no máximo ${MAX_POR_CHAMADA} produtos por vez` })
 
   const gemini = Deno.env.get('GEMINI_API_KEY')
+  const groq = Deno.env.get('GROQ_API_KEY')
   const claude = Deno.env.get('ANTHROPIC_API_KEY')
-  if (!gemini && !claude) return resposta(503, { erro: 'Classificação por IA ainda não configurada' })
+  if (!gemini && !groq && !claude) return resposta(503, { erro: 'Classificação por IA ainda não configurada' })
 
   // Limite diário por usuário, contado com a chave de serviço (o usuário não grava nessa tabela).
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
@@ -171,7 +201,17 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const texto = claude ? await chamarClaude(claude, produtos) : await chamarGemini(gemini!, produtos)
+    let texto: string
+    if (claude) texto = await chamarClaude(claude, produtos)
+    else if (gemini) {
+      try {
+        texto = await chamarGemini(gemini, produtos)
+      } catch (e) {
+        if (!groq) throw e
+        console.warn('classificar: Gemini indisponível, usando a Groq')
+        texto = await chamarGroq(groq, produtos)
+      }
+    } else texto = await chamarGroq(groq!, produtos)
     const sugestoes = interpretar(texto, produtos)
     await admin.from('precifica_uso_ia').insert({ user_id: quem.user.id, itens: produtos.length })
     return resposta(200, { sugestoes })
