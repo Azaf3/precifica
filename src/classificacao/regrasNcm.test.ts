@@ -12,7 +12,7 @@ describe('sugerirPorNcm', () => {
   })
 
   it('o que não tem regra volta null (vai para a IA)', () => {
-    expect(sugerirPorNcm('19053100')).toBeNull()
+    expect(sugerirPorNcm('84713012')).toBeNull()
   })
 
   it('regra nunca chega a confiança total', () => {
