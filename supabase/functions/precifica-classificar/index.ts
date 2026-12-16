@@ -32,7 +32,7 @@ Categorias possíveis:
 - "zero": cesta básica nacional (Anexo I: arroz, feijão, leite, carnes, café, farinhas, açúcar, massas, manteiga etc.) e hortícolas, frutas e ovos (Anexo XV), dispositivos médicos e medicamentos das listas de alíquota zero.
 - "reducao60": saúde, educação, dispositivos médicos e de acessibilidade, medicamentos fora da lista zero, alimentos destinados ao consumo humano listados no Anexo VII, produtos de higiene pessoal e limpeza do Anexo VIII, insumos agropecuários, produções artísticas e culturais nacionais.
 - "reducao30": serviços das 18 profissões intelectuais regulamentadas (advogado, contador, engenheiro, arquiteto, médico veterinário, economista, administrador etc.).
-- "padrao": todo o resto.
+- "padrao": todo o resto, inclusive biscoitos e bolachas (1905.31/1905.32), chocolates, refrigerantes, salgadinhos e doces industrializados. Na dúvida entre "padrao" e um benefício, prefira "padrao" com confiança baixa.
 Regras: use o NCM como fonte principal e a descrição para desempatar. Se não tiver certeza, escolha a hipótese mais provável e baixe a confiança.
 Confiança de 0 a 0.95 (nunca 1: a revisão humana é obrigatória). Justificativa em português, uma frase curta citando o anexo ou artigo quando souber.
 Responda SOMENTE com um array JSON: [{"id": "...", "tratamento": "...", "confianca": 0.0, "justificativa": "..."}], um item por produto, na mesma ordem.`
@@ -41,28 +41,60 @@ Responda SOMENTE com um array JSON: [{"id": "...", "tratamento": "...", "confian
 // IA_MODELO, se definido, vem na frente. Lista conferida em 15/12/2026 (ai.google.dev).
 const MODELOS_GEMINI = ['gemini-3.5-flash-lite', 'gemini-3.8-flash']
 
-async function chamarGemini(chave: string, produtos: Entrada[]): Promise<string> {
+// Respostas que indicam problema passageiro do Google (sobrecarga, limite por minuto, erro interno).
+const PASSAGEIRO = [429, 500, 503, 504]
+const espera = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/**
+ * Chama o Gemini tentando os modelos em ordem. Para cada modelo:
+ * - 404 (modelo aposentado): passa para o próximo;
+ * - erro passageiro (sobrecarga etc.): espera 1,5 s, tenta mais uma vez e, se falhar, passa para o próximo;
+ * - outro erro: interrompe.
+ * Cada tentativa tem limite de 25 s.
+ */
+async function pedirGemini(chave: string, corpo: unknown, rotulo: string): Promise<string> {
   const preferido = Deno.env.get('IA_MODELO')
   const modelos = preferido ? [preferido, ...MODELOS_GEMINI.filter((m) => m !== preferido)] : MODELOS_GEMINI
+  let ultimo = ''
   for (const modelo of modelos) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: INSTRUCOES }] },
-        contents: [{ role: 'user', parts: [{ text: JSON.stringify(produtos) }] }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0 },
-      }),
-    })
-    if (r.status === 404) {
-      console.warn(`classificar: modelo ${modelo} indisponível, tentando o próximo`)
-      continue
+    for (let tentativa = 1; tentativa <= 2; tentativa++) {
+      let r: Response
+      try {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
+          body: JSON.stringify(corpo),
+          signal: AbortSignal.timeout(25_000),
+        })
+      } catch (e) {
+        ultimo = `${modelo}: ${e}`
+        console.warn(`${rotulo}: ${modelo} não respondeu (tentativa ${tentativa})`)
+        if (tentativa === 1) { await espera(1500); continue }
+        break
+      }
+      if (r.ok) {
+        const dados = await r.json()
+        return dados?.candidates?.[0]?.content?.parts?.[0]?.text ?? ''
+      }
+      ultimo = `${modelo} respondeu ${r.status}: ${(await r.text()).slice(0, 200)}`
+      if (r.status === 404) { console.warn(`${rotulo}: modelo ${modelo} indisponível`); break }
+      if (PASSAGEIRO.includes(r.status)) {
+        console.warn(`${rotulo}: ${modelo} ocupado (${r.status}, tentativa ${tentativa})`)
+        if (tentativa === 1) { await espera(1500); continue }
+        break
+      }
+      throw new Error(`Gemini ${ultimo}`)
     }
-    if (!r.ok) throw new Error(`Gemini (${modelo}) respondeu ${r.status}: ${(await r.text()).slice(0, 300)}`)
-    const dados = await r.json()
-    return dados?.candidates?.[0]?.content?.parts?.[0]?.text ?? ''
   }
-  throw new Error('Nenhum modelo Gemini da lista está disponível; atualize MODELOS_GEMINI ou defina IA_MODELO')
+  throw new Error(`Nenhum modelo Gemini respondeu. Último erro: ${ultimo}`)
+}
+
+async function chamarGemini(chave: string, produtos: Entrada[]): Promise<string> {
+  return pedirGemini(chave, {
+    systemInstruction: { parts: [{ text: INSTRUCOES }] },
+    contents: [{ role: 'user', parts: [{ text: JSON.stringify(produtos) }] }],
+    generationConfig: { responseMimeType: 'application/json', temperature: 0 },
+  }, 'classificar')
 }
 
 async function chamarClaude(chave: string, produtos: Entrada[]): Promise<string> {

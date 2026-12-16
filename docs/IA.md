@@ -17,6 +17,7 @@ Arquivo: `supabase/functions/precifica-ler-nota/index.ts`. Exige login.
   nome, quantidade ou valor são descartados.
 - O arquivo é enviado ao Gemini só para a leitura e **não é guardado**; a tela avisa isso antes do envio.
 - Cada documento conta 5 no limite diário de 300 da IA (compartilhado com a classificação).
+- Se o Google responder que está sobrecarregado (429, 500, 503 ou 504), a função espera 1,5 s, tenta de novo e depois passa para o modelo reserva. Só desiste depois disso, com uma mensagem própria ("a IA está sobrecarregada"). A classificação segue a mesma lógica.
 - Nota de venda vira produtos para revisar; nota de compra preenche o custo dos produtos que já existem, achando pelo
   NCM ou pelo nome (`src/fluxo/foto.ts`).
 

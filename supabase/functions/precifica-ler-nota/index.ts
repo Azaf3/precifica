@@ -45,25 +45,60 @@ function interpretar(texto: string): { itens: Item[]; problema: string | null } 
   return { itens, problema: dados?.problema ? String(dados.problema).slice(0, 200) : null }
 }
 
-async function lerComGemini(chave: string, base64: string, tipo: string): Promise<string> {
+// Respostas que indicam problema passageiro do Google (sobrecarga, limite por minuto, erro interno).
+const PASSAGEIRO = [429, 500, 503, 504]
+const espera = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/**
+ * Chama o Gemini tentando os modelos em ordem. Para cada modelo:
+ * - 404 (modelo aposentado): passa para o próximo;
+ * - erro passageiro (sobrecarga etc.): espera 1,5 s, tenta mais uma vez e, se falhar, passa para o próximo;
+ * - outro erro: interrompe.
+ * Cada tentativa tem limite de 25 s.
+ */
+async function pedirGemini(chave: string, corpo: unknown, rotulo: string): Promise<string> {
   const preferido = Deno.env.get('IA_MODELO')
   const modelos = preferido ? [preferido, ...MODELOS_GEMINI.filter((m) => m !== preferido)] : MODELOS_GEMINI
+  let ultimo = ''
   for (const modelo of modelos) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: INSTRUCOES }] },
-        contents: [{ role: 'user', parts: [{ inline_data: { mime_type: tipo, data: base64 } }, { text: 'Leia os itens deste documento.' }] }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0 },
-      }),
-    })
-    if (r.status === 404) { console.warn(`ler-nota: modelo ${modelo} indisponível`); continue }
-    if (!r.ok) throw new Error(`Gemini (${modelo}) respondeu ${r.status}: ${(await r.text()).slice(0, 300)}`)
-    const dados = await r.json()
-    return dados?.candidates?.[0]?.content?.parts?.[0]?.text ?? ''
+    for (let tentativa = 1; tentativa <= 2; tentativa++) {
+      let r: Response
+      try {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
+          body: JSON.stringify(corpo),
+          signal: AbortSignal.timeout(25_000),
+        })
+      } catch (e) {
+        ultimo = `${modelo}: ${e}`
+        console.warn(`${rotulo}: ${modelo} não respondeu (tentativa ${tentativa})`)
+        if (tentativa === 1) { await espera(1500); continue }
+        break
+      }
+      if (r.ok) {
+        const dados = await r.json()
+        return dados?.candidates?.[0]?.content?.parts?.[0]?.text ?? ''
+      }
+      ultimo = `${modelo} respondeu ${r.status}: ${(await r.text()).slice(0, 200)}`
+      if (r.status === 404) { console.warn(`${rotulo}: modelo ${modelo} indisponível`); break }
+      if (PASSAGEIRO.includes(r.status)) {
+        console.warn(`${rotulo}: ${modelo} ocupado (${r.status}, tentativa ${tentativa})`)
+        if (tentativa === 1) { await espera(1500); continue }
+        break
+      }
+      throw new Error(`Gemini ${ultimo}`)
+    }
   }
-  throw new Error('Nenhum modelo Gemini disponível')
+  throw new Error(`Nenhum modelo Gemini respondeu. Último erro: ${ultimo}`)
+}
+
+async function lerComGemini(chave: string, base64: string, tipo: string): Promise<string> {
+  return pedirGemini(chave, {
+    systemInstruction: { parts: [{ text: INSTRUCOES }] },
+    contents: [{ role: 'user', parts: [{ inline_data: { mime_type: tipo, data: base64 } }, { text: 'Leia os itens deste documento.' }] }],
+    generationConfig: { responseMimeType: 'application/json', temperature: 0 },
+  }, 'ler-nota')
 }
 
 Deno.serve(async (req) => {
@@ -101,6 +136,9 @@ Deno.serve(async (req) => {
     return resposta(200, lido)
   } catch (e) {
     console.error('ler-nota:', e)
+    if (String(e).includes('Nenhum modelo Gemini respondeu')) {
+      return resposta(503, { erro: 'A IA do Google está sobrecarregada agora. Tente de novo em um minuto ou digite os produtos.' })
+    }
     return resposta(502, { erro: 'A IA não conseguiu ler este arquivo agora. Tente uma foto mais nítida ou de novo em instantes.' })
   }
 })
