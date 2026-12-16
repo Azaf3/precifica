@@ -39,6 +39,8 @@ const REGRAS: Regra[] = [
   { prefixos: ['0407'], tratamento: 'zero', confianca: 0.8, justificativa: 'Ovos: alíquota zero (Anexo XV)' },
   { prefixos: ['0701', '0702', '0703', '0704', '0705', '0706', '0707', '0708', '0709'], tratamento: 'zero', confianca: 0.75, justificativa: 'Hortícolas frescos: alíquota zero (Anexo XV)' },
   { prefixos: ['0803', '0804', '0805', '0806', '0807', '0808', '0809', '0810'], tratamento: 'zero', confianca: 0.7, justificativa: 'Frutas frescas: alíquota zero (Anexo XV)' },
+  { prefixos: ['040320', '040390'], tratamento: 'reducao60', confianca: 0.8, justificativa: 'Iogurte e leite fermentado: redução de 60% (Anexo VII, item 2)' },
+  { prefixos: ['22029900'], tratamento: 'reducao60', confianca: 0.55, justificativa: 'Bebida láctea pode ter redução de 60% (Anexo VII); refrigerante e suco ficam na padrão. Confira' },
   { prefixos: ['3004'], tratamento: 'reducao60', confianca: 0.6, justificativa: 'Medicamentos: redução de 60% ou zero conforme a lista; confira' },
   { prefixos: ['2202', '2203', '2204', '2208', '2402', '2403'], tratamento: 'padrao', confianca: 0.7, justificativa: 'Bebidas e fumo: alíquota padrão (podem ter Imposto Seletivo)' },
   { prefixos: ['3401', '3402', '3305', '3306'], tratamento: 'padrao', confianca: 0.65, justificativa: 'Limpeza e higiene: alíquota padrão, salvo itens da lista de higiene; confira' },

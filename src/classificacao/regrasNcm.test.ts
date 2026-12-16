@@ -34,4 +34,11 @@ describe('precisaRevisar', () => {
   it('marcado como revisado sai da fila', () => {
     expect(precisaRevisar({ ...base, origem: 'ia', revisado: true })).toBe(false)
   })
+
+  it('iogurte tem redução de 60% e refrigerante continua na padrão', () => {
+    expect(sugerirPorNcm('04039000')?.tratamento).toBe('reducao60')
+    expect(sugerirPorNcm('04032000')?.tratamento).toBe('reducao60')
+    expect(sugerirPorNcm('22021000')?.tratamento).toBe('padrao')
+    expect(sugerirPorNcm('22029900')?.tratamento).toBe('reducao60')
+  })
 })
