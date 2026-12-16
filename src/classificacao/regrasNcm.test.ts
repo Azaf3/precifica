@@ -40,5 +40,6 @@ describe('precisaRevisar', () => {
     expect(sugerirPorNcm('04032000')?.tratamento).toBe('reducao60')
     expect(sugerirPorNcm('22021000')?.tratamento).toBe('padrao')
     expect(sugerirPorNcm('22029900')?.tratamento).toBe('reducao60')
+    expect(sugerirPorNcm('19053100')?.tratamento).toBe('padrao')
   })
 })

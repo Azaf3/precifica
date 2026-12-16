@@ -39,6 +39,7 @@ const REGRAS: Regra[] = [
   { prefixos: ['0407'], tratamento: 'zero', confianca: 0.8, justificativa: 'Ovos: alíquota zero (Anexo XV)' },
   { prefixos: ['0701', '0702', '0703', '0704', '0705', '0706', '0707', '0708', '0709'], tratamento: 'zero', confianca: 0.75, justificativa: 'Hortícolas frescos: alíquota zero (Anexo XV)' },
   { prefixos: ['0803', '0804', '0805', '0806', '0807', '0808', '0809', '0810'], tratamento: 'zero', confianca: 0.7, justificativa: 'Frutas frescas: alíquota zero (Anexo XV)' },
+  { prefixos: ['190531', '190532'], tratamento: 'padrao', confianca: 0.85, justificativa: 'Biscoitos, bolachas e waffles: fora dos anexos de redução, alíquota padrão' },
   { prefixos: ['040320', '040390'], tratamento: 'reducao60', confianca: 0.8, justificativa: 'Iogurte e leite fermentado: redução de 60% (Anexo VII, item 2)' },
   { prefixos: ['22029900'], tratamento: 'reducao60', confianca: 0.55, justificativa: 'Bebida láctea pode ter redução de 60% (Anexo VII); refrigerante e suco ficam na padrão. Confira' },
   { prefixos: ['3004'], tratamento: 'reducao60', confianca: 0.6, justificativa: 'Medicamentos: redução de 60% ou zero conforme a lista; confira' },
